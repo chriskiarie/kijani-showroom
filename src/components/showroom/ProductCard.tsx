@@ -1,0 +1,39 @@
+"use client";
+
+import { formatPrice } from "@/lib/format";
+import type { Product } from "@/config/shop";
+import { openProduct } from "./openProduct";
+
+export function ProductCard({ product, index }: { product: Product; index: number }) {
+  const image = product.images[0];
+  return (
+    <article className="product-card">
+      <button
+        type="button"
+        className="product-card__media"
+        onClick={() => openProduct(product.slug)}
+        aria-label={`View ${product.name}, ${formatPrice(product.price)}`}
+      >
+        <img
+          src={image.src}
+          alt={image.alt}
+          width={image.width}
+          height={image.height}
+          loading={index > 1 ? "lazy" : "eager"}
+          decoding="async"
+        />
+        <span className="product-card__badge">{product.category}</span>
+      </button>
+      <div className="product-card__body">
+        <div className="product-card__row">
+          <h3>{product.name}</h3>
+          <span className="product-card__price">{formatPrice(product.price)}</span>
+        </div>
+        <p className="product-card__desc">{product.description}</p>
+        <button type="button" className="product-card__link" onClick={() => openProduct(product.slug)}>
+          View the piece
+        </button>
+      </div>
+    </article>
+  );
+}
