@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kijani House mark">
+  <rect width="64" height="64" rx="14" fill="#A6533B"/>
+  <path d="M32 49V29" stroke="#FBF7F1" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 32c0-9 6-15 15-15 0 9-6 15-15 15Z" fill="#FBF7F1"/>
+  <path d="M31 39c-8 0-14-5-14-13 8 0 14 5 14 13Z" fill="#E4D7C5"/>
+</svg>
