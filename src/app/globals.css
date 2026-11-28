@@ -529,12 +529,10 @@ ol {
 
 .experience__track {
   position: relative;
-  height: 520vh;
 }
 
 .experience__sticky {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
@@ -544,6 +542,12 @@ ol {
 .experience__canvas {
   position: absolute;
   inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.experience__canvas:active {
+  cursor: grabbing;
 }
 
 .experience__canvas canvas {
@@ -561,7 +565,7 @@ ol {
     linear-gradient(0deg, rgba(20, 19, 17, 0.72) 0%, transparent 38%);
 }
 
-/* fallback: no tall scroll prison */
+/* fallback: plain flow, no fixed-height stage */
 .experience--fallback .experience__track {
   height: auto;
 }
@@ -1029,9 +1033,118 @@ ol {
   }
 }
 
+/* --------------------------------------------- walking: hints, prompt, pad */
+
+.stage-hint kbd,
+.stage-prompt kbd {
+  font: inherit;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  padding: 0.12rem 0.34rem;
+  margin: 0 0.1rem;
+  border-radius: 4px;
+  color: #f6efe4;
+  background: rgba(246, 239, 228, 0.14);
+  border: 1px solid rgba(246, 239, 228, 0.28);
+}
+
+.stage-hint__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stage-hint__touch {
+  display: none;
+}
+
+.stage-prompt {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translateX(-50%);
+}
+
+.stage-prompt button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.05rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #f6efe4;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  background: rgba(24, 23, 20, 0.62);
+  border: 1px solid rgba(246, 239, 228, 0.28);
+  backdrop-filter: blur(12px);
+  animation: caption-in 0.35s var(--ease);
+}
+
+.stage-prompt button:hover,
+.stage-prompt button:focus-visible {
+  background: rgba(24, 23, 20, 0.82);
+  border-color: #d8b48d;
+}
+
+.stage-prompt small {
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #d8b48d;
+}
+
+.joystick {
+  position: absolute;
+  left: max(1.4rem, env(safe-area-inset-left));
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 3.6rem);
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: rgba(24, 23, 20, 0.42);
+  border: 1px solid rgba(246, 239, 228, 0.26);
+  backdrop-filter: blur(8px);
+  touch-action: none;
+  display: grid;
+  place-items: center;
+}
+
+.joystick__knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(246, 239, 228, 0.8);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .stage-caption {
+    padding-bottom: 10rem;
+  }
+  .stage-caption--inside {
+    padding-bottom: 11.5rem;
+  }
+  .stage-hint__keys {
+    display: none;
+  }
+  .stage-hint__touch {
+    display: inline;
+  }
+  .stage-hint {
+    bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 9.4rem);
+    left: var(--gutter);
+    right: auto;
+  }
+}
+
 @media (max-width: 700px) {
   .stage-hint {
     display: none;
+  }
+  .stage-prompt {
+    top: 52%;
   }
   .stage-caption p {
     font-size: 0.86rem;

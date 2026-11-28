@@ -31,15 +31,28 @@ async function hideLoader(page) {
     .catch(() => problems.push("loader did not finish within 30s"));
 }
 
-async function scrollToProgress(page, p) {
-  await page.evaluate((progress) => {
-    const section = document.querySelector("#showroom-experience");
-    if (!section) return;
-    const top = window.scrollY + section.getBoundingClientRect().top;
-    const distance = section.offsetHeight - window.innerHeight;
-    window.scrollTo(0, top + distance * progress);
-  }, p);
-  await settle(page, 1500);
+/** Scroll the 3D section into view (the page itself scrolls normally now). */
+async function focusExperience(page) {
+  await page.evaluate(() => document.querySelector("#showroom-experience")?.scrollIntoView());
+  await settle(page, 900);
+}
+
+async function player(page) {
+  return page.evaluate(() => window.__kijani ?? null);
+}
+
+/** Hold keys until the debug player state satisfies `done` (or time runs out). */
+async function walk(page, keys, done, timeout = 60000) {
+  for (const key of keys) await page.keyboard.down(key);
+  const start = Date.now();
+  let state = null;
+  while (Date.now() - start < timeout) {
+    state = await player(page);
+    if (state && done(state)) break;
+    await page.waitForTimeout(200);
+  }
+  for (const key of keys) await page.keyboard.up(key);
+  return state;
 }
 
 async function runDesktop() {
@@ -49,24 +62,32 @@ async function runDesktop() {
   });
   page.on("pageerror", (error) => problems.push(`desktop pageerror: ${error.message}`));
 
-  await page.goto(`${BASE}/?view=3d`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/?view=3d&debug=1`, { waitUntil: "networkidle" });
   await hideLoader(page);
   await settle(page, 900);
   await page.screenshot({ path: `${OUT}/01-hero-desktop.png`, timeout: 120000 });
 
-  await scrollToProgress(page, 0);
+  await focusExperience(page);
   await page.screenshot({ path: `${OUT}/02-exterior-desktop.png`, timeout: 120000 });
 
-  await scrollToProgress(page, 0.31);
+  // Walk from the street to the door with the keyboard.
+  const atDoor = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < 1.2);
+  if (!atDoor || atDoor.z > 1.5) problems.push("desktop: W did not walk the player to the door");
+  await settle(page, 900);
   await page.screenshot({ path: `${OUT}/03-door-desktop.png`, timeout: 120000 });
 
-  await scrollToProgress(page, 0.56);
+  const inside = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < -3);
+  if (!inside || inside.z > -2.5) problems.push("desktop: player never got inside");
+  await settle(page, 700);
   await page.screenshot({ path: `${OUT}/04-interior-desktop.png`, timeout: 120000 });
 
-  await scrollToProgress(page, 0.82);
+  // Collision: keep walking into the back wall, the player must stop at the bounds.
+  const wall = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z <= -9.19, 40000);
+  if (wall && wall.z < -9.21) problems.push(`desktop: walked through the back wall (z=${wall.z})`);
+
   const hotspots = await page.locator(".hotspot").count();
   if (hotspots === 0) problems.push("desktop: no hotspots found inside the room");
-  await page.screenshot({ path: `${OUT}/05-orbit-desktop.png`, timeout: 120000 });
+  await page.screenshot({ path: `${OUT}/05-inside-desktop.png`, timeout: 120000 });
 
   const first = page.locator(".hotspot").first();
   if (await first.count()) {
@@ -86,23 +107,13 @@ async function runDesktop() {
     if (!panelClosed) problems.push("desktop: Escape did not close the panel");
   }
 
-  // Keyboard zone navigation + Enter to open the zone's piece.
-  await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(1200);
-  const zoneAfterArrow = await page.evaluate(() =>
+  // Zone buttons glide the player to a viewpoint.
+  await page.locator(".zone-nav button").nth(2).dispatchEvent("click");
+  await page.waitForTimeout(4000);
+  const zoneAfter = await page.evaluate(() =>
     document.querySelector('.zone-nav button[aria-pressed="true"]')?.textContent?.trim(),
   );
-  if (!zoneAfterArrow || zoneAfterArrow === "Entrance") {
-    problems.push(`desktop: ArrowRight did not change zone (got ${zoneAfterArrow})`);
-  }
-  await page.keyboard.press("Enter");
-  await page.waitForTimeout(900);
-  if ((await page.locator(".product-panel").count()) === 0) {
-    problems.push("desktop: Enter did not open a product panel");
-  } else {
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
-  }
+  if (zoneAfter !== "Counter") problems.push(`desktop: zone button did not select Counter (got ${zoneAfter})`);
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -133,24 +144,21 @@ async function runMobile() {
   });
   page.on("pageerror", (error) => problems.push(`mobile pageerror: ${error.message}`));
 
-  await page.goto(`${BASE}/?view=3d`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/?view=3d&debug=1`, { waitUntil: "networkidle" });
   await hideLoader(page);
   await settle(page, 700);
   await page.screenshot({ path: `${OUT}/07-hero-mobile.png`, timeout: 120000 });
 
-  await scrollToProgress(page, 0.3);
-  await page.screenshot({ path: `${OUT}/08-door-mobile.png`, timeout: 120000 });
-
-  await scrollToProgress(page, 0.85);
-  await page.screenshot({ path: `${OUT}/09-orbit-mobile.png`, timeout: 120000 });
+  await focusExperience(page);
+  await page.screenshot({ path: `${OUT}/08-exterior-mobile.png`, timeout: 120000 });
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
-    hotspots: document.querySelectorAll(".hotspot").length,
-    zoneNav: Boolean(document.querySelector(".zone-nav")),
+    joystick: Boolean(document.querySelector(".joystick")),
   }));
   console.log("mobile metrics", metrics);
+  if (!metrics.joystick) problems.push("mobile: virtual joystick missing");
   if (metrics.scrollWidth > metrics.clientWidth + 1) {
     problems.push(`mobile: horizontal overflow ${metrics.scrollWidth} > ${metrics.clientWidth}`);
   }

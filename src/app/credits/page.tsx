@@ -87,7 +87,7 @@ export default function CreditsPage() {
             License 1.1. Fonts are self-hosted as woff2 subsets.
           </li>
           <li>
-            Built with Next.js, React Three Fiber, drei, three.js, GSAP/ScrollTrigger and Turbopack.
+            Built with Next.js, React Three Fiber, drei, three.js and Turbopack.
             Models compressed with gltf-transform (Meshopt + WebP).
           </li>
         </ul>

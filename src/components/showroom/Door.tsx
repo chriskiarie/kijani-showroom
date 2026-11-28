@@ -7,23 +7,26 @@ import { shop } from "@/config/shop";
 import { smoothstep } from "@/lib/format";
 
 /**
- * Glass pivot door. Hinged at the left edge of the opening and driven
- * directly by scroll progress so it can be scrubbed backwards and forwards.
+ * Glass pivot door. Hinged at the left edge of the opening and driven by
+ * `open` (0 closed … 1 fully open), which the player rig eases in and out
+ * as the visitor walks up to the door.
  */
-export function GlassDoor({ progress }: { progress: React.RefObject<number> }) {
+export function GlassDoor({ open }: { open: React.RefObject<number> }) {
   const pivot = useRef<THREE.Group>(null);
 
   useFrame(() => {
     if (!pivot.current) return;
-    const p = progress.current ?? 0;
-    const eased = smoothstep(0.15, 0.42, p);
+    const eased = smoothstep(0, 1, open.current ?? 0);
     pivot.current.rotation.y = eased * 1.95;
   });
 
   return (
     <group position={[-1.28, 0, 0.06]}>
-      {/* Static frame + threshold live outside the pivot group. */}
-      <DoorFrame />
+      {/* Static frame + threshold live outside the pivot group. The group sits
+          on the hinge, so shift the frame back to the centre of the opening. */}
+      <group position={[1.28, 0, 0]}>
+        <DoorFrame />
+      </group>
       <group ref={pivot}>
         <group position={[0, 1.3, 0]}>
           {/* leaf: local x runs 0 → 2.56 from the hinge */}

@@ -9,13 +9,16 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { shop } from "@/config/shop";
+import { allProducts, findProduct } from "@/config/catalog";
+import { defaultRoom, rooms } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
+import { ARROW_CODES, createInput, MOVE_CODES } from "./input";
 import { OPEN_PRODUCT_EVENT } from "./openProduct";
+import type { Presence, ZoneRequest } from "./PlayerRig";
 import { ProductPanel } from "./ProductPanel";
 import { ShowroomLoader } from "./ShowroomLoader";
 import type { Quality } from "./Scene";
@@ -31,8 +34,8 @@ const CAPTIONS = [
   {
     index: "01 — Approach",
     title: "A room that asks you to slow down.",
-    body: "Scroll to walk from the street to the threshold. The door is in no hurry.",
-    cue: "Keep scrolling",
+    body: "Walk from the street to the door with W A S D or the arrow keys. Hold Shift to hurry, drag to look around.",
+    cue: "Keep walking",
   },
   {
     index: "02 — The threshold",
@@ -40,20 +43,56 @@ const CAPTIONS = [
     body: "A pivot of glass and bronze. Inside, the light turns warmer and the city falls away.",
     cue: "Step inside",
   },
-  {
-    index: "03 — Inside",
-    title: "Take hold of the room.",
-    body: "Drag to look around, pinch to zoom on touch, or shift-scroll on a laptop. Choose a view below.",
-    cue: "Look around",
-  },
 ];
 
-const ZONE_PRODUCT: Record<string, string> = {
-  entrance: "loom-pouf",
-  "display-a": "nyota-vase",
-  counter: "mara-chair",
-  atelier: "ember-candles",
-};
+const IDLE_PRESENCE: Presence = { phase: 0, inside: false, zone: 0, near: null };
+
+function JoystickPad({ onMove }: { onMove: (x: number, y: number) => void }) {
+  const baseRef = useRef<HTMLDivElement>(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const activeId = useRef<number | null>(null);
+  const RADIUS = 42;
+
+  const update = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = baseRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    let dx = event.clientX - (rect.left + rect.width / 2);
+    let dy = event.clientY - (rect.top + rect.height / 2);
+    const len = Math.hypot(dx, dy);
+    if (len > RADIUS) {
+      dx = (dx / len) * RADIUS;
+      dy = (dy / len) * RADIUS;
+    }
+    setKnob({ x: dx, y: dy });
+    onMove(dx / RADIUS, dy / RADIUS);
+  };
+
+  const end = () => {
+    activeId.current = null;
+    setKnob({ x: 0, y: 0 });
+    onMove(0, 0);
+  };
+
+  return (
+    <div
+      ref={baseRef}
+      className="joystick"
+      role="presentation"
+      onPointerDown={(event) => {
+        activeId.current = event.pointerId;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        update(event);
+      }}
+      onPointerMove={(event) => {
+        if (activeId.current === event.pointerId) update(event);
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
+    >
+      <span className="joystick__knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+    </div>
+  );
+}
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -74,26 +113,35 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
 export function ShowroomExperience() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasWrapRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef(0);
-  const orbitRef = useRef(false);
+  const input = useRef(createInput());
+  const doorOpen = useRef(0);
+  const visibleRef = useRef(false);
+  const armedRef = useRef(false);
+  const presenceRef = useRef<Presence>(IDLE_PRESENCE);
+  const selectedRef = useRef<string | null>(null);
+  const zoneNonce = useRef(0);
+
+  const room = rooms[defaultRoom];
 
   const [capability, setCapability] = useState<Capability | null>(null);
   const [mode, setMode] = useState<Mode>("detecting");
   const [loaded, setLoaded] = useState(false);
   const [minTime, setMinTime] = useState(false);
   const [assetProgress, setAssetProgress] = useState(0);
-  const [phase, setPhase] = useState(0);
-  const [orbitActive, setOrbitActive] = useState(false);
-  const [zoneIndex, setZoneIndex] = useState(0);
+  const [presence, setPresence] = useState<Presence>(IDLE_PRESENCE);
   const [interiorStarted, setInteriorStarted] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [zoneRequest, setZoneRequest] = useState<ZoneRequest>(null);
+  const [touch, setTouch] = useState(false);
   const [degraded, setDegraded] = useState(false);
   const [crashed, setCrashed] = useState(false);
 
-  const selected = useMemo(
-    () => shop.products.find((product) => product.slug === selectedSlug) ?? null,
-    [selectedSlug],
-  );
+  const selected = useMemo(() => findProduct(selectedSlug), [selectedSlug]);
+  const nearProduct = useMemo(() => findProduct(presence.near), [presence.near]);
+
+  useEffect(() => {
+    selectedRef.current = selectedSlug;
+  }, [selectedSlug]);
 
   const quality: Quality = useMemo(
     () => ({
@@ -110,6 +158,7 @@ export function ShowroomExperience() {
     const result = detectCapability();
     setCapability(result);
     setMode(shouldUse3D(result) ? "3d" : "fallback");
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
   }, []);
 
   useEffect(() => {
@@ -136,107 +185,113 @@ export function ShowroomExperience() {
 
   const loaderDone = mode === "fallback" || (loaded && minTime);
 
-  /* ------------------------------------------------------- scroll driving */
+  /* ------------------------------------------------------ in-view tracking */
   useEffect(() => {
     if (mode !== "3d") return;
-    let trigger: { kill: () => void } | undefined;
-    let cancelled = false;
-
-    async function setup() {
-      const [gsapModule, stModule] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (cancelled) return;
-      const gsap = gsapModule.gsap ?? gsapModule.default;
-      const ScrollTrigger = stModule.ScrollTrigger ?? stModule.default;
-      gsap.registerPlugin(ScrollTrigger);
-
-      trigger = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          const p = self.progress;
-          progressRef.current = p;
-          sectionRef.current?.style.setProperty("--experience-progress", String(p));
-
-          const nextPhase = p < 0.16 ? 0 : p < 0.4 ? 1 : p < 0.66 ? 2 : 3;
-          setPhase((current) => (current === nextPhase ? current : nextPhase));
-
-          if (p > 0.26) setInteriorStarted((current) => current || true);
-
-          const nextOrbit = p >= 0.7;
-          if (nextOrbit !== orbitRef.current) {
-            orbitRef.current = nextOrbit;
-            setOrbitActive(nextOrbit);
-          }
-        },
-      });
-
-      // Fonts and hero images can change the track height by a few pixels.
-      document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
-    }
-
-    setup();
-
-    return () => {
-      cancelled = true;
-      trigger?.kill();
-    };
-  }, [mode]);
-
-  // Capture wheel events while orbiting: plain scroll belongs to the page,
-  // shift-scroll belongs to the camera. This keeps the scroll journey usable.
-  useEffect(() => {
-    if (mode !== "3d") return;
-    const node = canvasWrapRef.current;
+    const node = sectionRef.current;
     if (!node) return;
-    const onWheel = (event: WheelEvent) => {
-      if (!orbitRef.current) return;
-      if (!event.shiftKey) event.stopPropagation();
-    };
-    node.addEventListener("wheel", onWheel, { capture: true, passive: true });
-    return () => node.removeEventListener("wheel", onWheel, { capture: true } as EventListenerOptions);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.intersectionRatio >= 0.5;
+        visibleRef.current = visible;
+        if (!visible) {
+          armedRef.current = false;
+          input.current.keys.clear();
+          input.current.joy = { x: 0, y: 0 };
+        }
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [mode]);
 
   /* ------------------------------------------------------------- keyboard */
   useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
-      const typing =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.tagName === "SELECT" ||
-        target?.isContentEditable;
-      if (typing || selectedSlug) return;
+    if (mode !== "3d") return;
 
-      if (orbitActive && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
+    const isTyping = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      return (
+        el?.tagName === "INPUT" ||
+        el?.tagName === "TEXTAREA" ||
+        el?.tagName === "SELECT" ||
+        Boolean(el?.isContentEditable)
+      );
+    };
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTyping(event.target) || selectedRef.current || !visibleRef.current) return;
+
+      if (MOVE_CODES.has(event.code)) {
+        // Arrow keys also scroll the page, so only claim them once the visitor
+        // has started walking (W A S D or a click in the room).
+        if (ARROW_CODES.has(event.code) && !armedRef.current) return;
         event.preventDefault();
-        const direction = event.key === "ArrowRight" ? 1 : -1;
-        setZoneIndex((current) => (current + direction + shop.zones.length) % shop.zones.length);
+        if (!ARROW_CODES.has(event.code)) armedRef.current = true;
+        input.current.keys.add(event.code);
         return;
       }
 
-      if (orbitActive && event.key === "Enter") {
+      if (event.code === "Enter") {
+        const target = event.target as HTMLElement | null;
         if (target?.closest("button, a, input, select, textarea")) return;
-        const slug = ZONE_PRODUCT[shop.zones[zoneIndex]?.id ?? "entrance"];
+        const slug = presenceRef.current.near;
         if (slug) {
           event.preventDefault();
           setSelectedSlug(slug);
         }
       }
     }
+
+    function onKeyUp(event: KeyboardEvent) {
+      input.current.keys.delete(event.code);
+    }
+
+    function onBlur() {
+      input.current.keys.clear();
+    }
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [orbitActive, selectedSlug, zoneIndex]);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [mode]);
+
+  /* ----------------------------------------------------------- drag to look */
+  const dragRef = useRef<{ id: number; x: number; y: number } | null>(null);
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if ((event.target as HTMLElement).closest("button, a")) return;
+    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    armedRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    input.current.lookX += event.clientX - drag.x;
+    input.current.lookY += event.clientY - drag.y;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  };
+
+  const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.id === event.pointerId) dragRef.current = null;
+  };
 
   /* ------------------------------------------------------ cross-page opens */
   useEffect(() => {
     function onOpen(event: Event) {
       const slug = (event as CustomEvent<string>).detail;
-      if (shop.products.some((product) => product.slug === slug)) setSelectedSlug(slug);
+      if (allProducts.some((product) => product.slug === slug)) setSelectedSlug(slug);
     }
     window.addEventListener(OPEN_PRODUCT_EVENT, onOpen as EventListener);
     return () => window.removeEventListener(OPEN_PRODUCT_EVENT, onOpen as EventListener);
@@ -248,7 +303,23 @@ export function ShowroomExperience() {
     setMode("fallback");
   }, []);
 
-  const selectZone = (index: number) => setZoneIndex(index);
+  const handlePresence = useCallback((next: Presence) => {
+    presenceRef.current = next;
+    setPresence(next);
+    if (next.phase >= 1) setInteriorStarted((current) => current || true);
+  }, []);
+
+  const handleJoystick = useCallback((x: number, y: number) => {
+    input.current.joy = { x, y };
+    armedRef.current = true;
+  }, []);
+
+  const goToZone = (index: number) => {
+    zoneNonce.current += 1;
+    setZoneRequest({ index, nonce: zoneNonce.current });
+  };
+
+  const zone = room.zones[presence.zone] ?? room.zones[0];
 
   return (
     <section
@@ -256,7 +327,6 @@ export function ShowroomExperience() {
       id="showroom-experience"
       className={`experience${mode === "fallback" ? " experience--fallback" : ""}`}
       aria-labelledby="showroom-heading"
-      style={{ "--experience-progress": 0 } as CSSProperties}
     >
       <h2 id="showroom-heading" className="sr-only">
         The Kijani House 3D showroom
@@ -264,16 +334,26 @@ export function ShowroomExperience() {
 
       <div className="experience__track">
         <div className="experience__sticky">
-          <div className="experience__canvas" ref={canvasWrapRef}>
+          <div
+            className="experience__canvas"
+            ref={canvasWrapRef}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+          >
             {mode === "3d" ? (
               <SceneBoundary onError={handleSceneError}>
                 <Scene
-                  progress={progressRef}
-                  orbit={orbitRef}
-                  orbitActive={orbitActive}
-                  zoneIndex={zoneIndex}
+                  room={room}
+                  input={input}
+                  enabled={!selectedSlug}
+                  doorOpen={doorOpen}
+                  zoneRequest={zoneRequest}
+                  showHotspots={presence.inside}
                   interiorStarted={interiorStarted}
                   quality={quality}
+                  onPresence={handlePresence}
                   onProgress={setAssetProgress}
                   onReady={() => setLoaded(true)}
                   onDegrade={() => setDegraded(true)}
@@ -294,7 +374,7 @@ export function ShowroomExperience() {
               <div className="stage-ui">
                 <div className="stage-badge">
                   <span className="stage-badge__dot" aria-hidden="true" />
-                  <span>3D showroom · interactive</span>
+                  <span>3D showroom · walk it</span>
                 </div>
 
                 <a className="stage-skip" href="#collection">
@@ -302,58 +382,74 @@ export function ShowroomExperience() {
                 </a>
 
                 <div className="scroll-rail" aria-hidden="true">
-                  {["Approach", "Threshold", "Interior", "Look around"].map((label, index) => (
-                    <span
-                      className="scroll-rail__item"
-                      key={label}
-                      data-active={index === Math.min(phase, 3)}
-                    >
+                  {["Approach", "Threshold", "Inside"].map((label, index) => (
+                    <span className="scroll-rail__item" key={label} data-active={index === presence.phase}>
                       {label}
                     </span>
                   ))}
                 </div>
 
-                {phase < 3 ? (
-                  <div className="stage-caption" key={phase}>
-                    <p className="stage-caption__index">{CAPTIONS[phase].index}</p>
-                    <h3>{CAPTIONS[phase].title}</h3>
-                    <p>{CAPTIONS[phase].body}</p>
+                {presence.phase < 2 ? (
+                  <div className="stage-caption" key={presence.phase}>
+                    <p className="stage-caption__index">{CAPTIONS[presence.phase].index}</p>
+                    <h3>{CAPTIONS[presence.phase].title}</h3>
+                    <p>{CAPTIONS[presence.phase].body}</p>
                     <span className="stage-caption__scroll">
                       <i aria-hidden="true" />
-                      {CAPTIONS[phase].cue}
+                      {CAPTIONS[presence.phase].cue}
                     </span>
                   </div>
                 ) : (
-                  <div className="stage-caption stage-caption--inside">
-                    <p className="stage-caption__index">04 — Inside</p>
-                    <h3>{shop.zones[zoneIndex].label}</h3>
-                    <p>{shop.zones[zoneIndex].description}</p>
+                  <div className="stage-caption stage-caption--inside" key={zone.id}>
+                    <p className="stage-caption__index">03 — Inside</p>
+                    <h3>{zone.label}</h3>
+                    <p>{zone.description}</p>
                   </div>
                 )}
 
-                {orbitActive ? (
-                  <>
-                    <div className="stage-hint">
-                      Drag to look · pinch to zoom
-                      <span aria-hidden="true">·</span> shift + scroll
-                    </div>
-                    <div className="zone-nav" role="group" aria-label="Showroom views">
-                      {shop.zones.map((zone, index) => (
-                        <button
-                          key={zone.id}
-                          type="button"
-                          aria-pressed={index === zoneIndex}
-                          onClick={() => selectZone(index)}
-                        >
-                          {zone.label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="sr-only" aria-live="polite">
-                      {`Inside the showroom, ${shop.zones[zoneIndex].label} view. Use the left and right arrow keys to move between views, and Enter to open a piece.`}
-                    </p>
-                  </>
+                {nearProduct && !selectedSlug ? (
+                  <div className="stage-prompt" role="status">
+                    <button type="button" onClick={() => setSelectedSlug(nearProduct.slug)}>
+                      <kbd>Enter</kbd>
+                      <span>{nearProduct.name}</span>
+                      <small>View details</small>
+                    </button>
+                  </div>
                 ) : null}
+
+                <div className="stage-hint">
+                  <span className="stage-hint__keys">
+                    <kbd>W</kbd>
+                    <kbd>A</kbd>
+                    <kbd>S</kbd>
+                    <kbd>D</kbd> / arrows move<span aria-hidden="true">·</span>Shift run
+                    <span aria-hidden="true">·</span>drag to look
+                  </span>
+                  <span className="stage-hint__touch">Joystick to walk · drag to look</span>
+                </div>
+
+                {presence.inside ? (
+                  <div className="zone-nav" role="group" aria-label="Jump to a part of the showroom">
+                    {room.zones.map((z, index) => (
+                      <button
+                        key={z.id}
+                        type="button"
+                        aria-pressed={index === presence.zone}
+                        onClick={() => goToZone(index)}
+                      >
+                        {z.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                {touch ? <JoystickPad onMove={handleJoystick} /> : null}
+
+                <p className="sr-only" aria-live="polite">
+                  {presence.inside
+                    ? `Inside the showroom, ${zone.label}. Walk with W A S D or the arrow keys, and press Enter next to a piece to open its details. The buttons below jump to each area.`
+                    : "Outside the showroom. Walk with W A S D or the arrow keys, or use Skip to collection to browse without the 3D view."}
+                </p>
               </div>
             </>
           ) : null}

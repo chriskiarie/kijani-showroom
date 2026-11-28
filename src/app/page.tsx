@@ -107,7 +107,7 @@ export default function Home() {
           <div className="hero__scroll">
             <span>
               <i className="hero__scroll-line" aria-hidden="true" />
-              Scroll to approach
+              Scroll to the showroom
             </span>
             <span>{shop.address.line1} · {shop.address.line2}</span>
           </div>

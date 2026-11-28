@@ -1,8 +1,9 @@
 # Kijani House — 3D boutique showroom
 
-A pitch-ready concept demo for a small Nairobi design shop: a scroll-driven
-walk from the street, through a pivoting glass door, into an orbitable 3D room
-with product hotspots and an enquiry flow. The entire site is static HTML/CSS/JS
+A pitch-ready concept demo for a small Nairobi design shop: a first-person
+walk (WASD / arrow keys / touch joystick) from the street, through a glass door
+that opens as you arrive, into a 3D room with product hotspots and an enquiry
+flow. The entire site is static HTML/CSS/JS
 exported by Next.js, so it can live on Cloudflare Pages with no server.
 
 > Concept demo. The shop, people and makers are fictional. Photography, models
@@ -12,7 +13,7 @@ exported by Next.js, so it can live on Cloudflare Pages with no server.
 
 - **Next.js 16** (App Router) with `output: "export"` — static `out/`
 - **React Three Fiber + drei + three.js** for the room
-- **GSAP ScrollTrigger** driving a real page scroll (no scroll-jacking)
+- A custom first-person controller (keyboard, drag-to-look, touch joystick) with collision
 - **TypeScript**, self-hosted **Fraunces** / **Manrope** variable fonts
 - **Playwright** for the screenshot/QA script
 
@@ -61,17 +62,19 @@ is not configured and shows the email address instead.
 
 ## What the experience does
 
-1. **Hero + approach.** The hero is plain HTML. Scrolling into the experience
-   moves a single camera along a keyframed path from the street to the door.
-2. **Door.** A glass-and-bronze pivot door is driven directly by scroll
-   progress, so it opens and closes backwards as you scroll.
-3. **Interior.** Near the end of the track, OrbitControls take over: drag to
-   look, pinch (touch) or shift-scroll (desktop) to zoom. Plain wheel still
-   scrolls the page.
+1. **Hero + approach.** The hero is plain HTML. The 3D section is a normal
+   full-height block, so the page scrolls as usual. Click or press W/A/S/D inside it
+   and you are walking: W/S forward and back, A/D strafe, Shift to run, drag (or Q/E)
+   to look. Arrow keys work too once you have started walking. On touch devices a
+   virtual joystick replaces the keys.
+2. **Door.** The glass-and-bronze pivot door opens as you walk up to it and stays
+   open once you are inside. It is solid until it has swung clear.
+3. **Interior.** Walls, furniture, plants and planters have collision, so you
+   slide along them instead of passing through.
 4. **Hotspots.** Each product has a labelled hotspot. Selecting one opens a
    detail drawer with photography, specs, story and an inline enquiry form.
-5. **Zones.** Entrance / Display A / Counter / Atelier buttons glide to framed
-   views. Left/right arrows cycle zones and Enter opens the zone's piece.
+5. **Zones.** Entrance / Display A / Counter / Atelier buttons glide you to framed
+   viewpoints. Press Enter next to a piece (a prompt appears) to open its details.
 
 ### Fallbacks
 

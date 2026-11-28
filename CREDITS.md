@@ -53,7 +53,7 @@ Both are self-hosted as variable `woff2` files in `src/app/fonts/`.
 
 ## Software
 
-Next.js, React, React Three Fiber, drei, three.js, GSAP/ScrollTrigger —
+Next.js, React, React Three Fiber, drei, three.js —
 MIT / Apache-2.0 licences. `gltf-transform` (MIT) for model compression.
 Playwright (Apache-2.0) for QA. `sharp` (Apache-2.0) for image/OG generation.
 
