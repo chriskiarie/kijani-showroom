@@ -937,7 +937,7 @@ ol {
   letter-spacing: -0.025em;
 }
 
-.fallback__head p {
+.fallback__head > p {
   color: rgba(246, 239, 228, 0.66);
   font-size: 0.92rem;
 }
@@ -1091,7 +1091,7 @@ ol {
   letter-spacing: -0.025em;
 }
 
-.section__head p {
+.section__head > p {
   max-width: 52ch;
   color: var(--color-ink-muted);
   justify-self: end;
@@ -1101,7 +1101,7 @@ ol {
   .section__head {
     grid-template-columns: 1fr;
   }
-  .section__head p {
+  .section__head > p {
     justify-self: start;
   }
 }
