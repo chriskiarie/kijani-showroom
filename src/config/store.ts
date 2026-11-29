@@ -2,8 +2,9 @@ import type { Product, Zone } from "./shop";
 
 /**
  * Second room: a clothing store with a record-shop attitude.
- * Everything here is original and procedural (no photos, no third-party
- * models), so there is nothing to credit and nothing that can go missing.
+ * The architecture, rails and centrepiece are procedural; the hero garments,
+ * sneakers, cap, mannequin and record-shop props are CC0 / CC-BY glTF models
+ * (see CREDITS.md). Poster art is original, generated canvas work.
  */
 export const storeBrand = {
   name: "Mtaani Supply Co.",
@@ -60,15 +61,15 @@ export const storeProducts: Product[] = [
     category: "Outerwear",
     price: 7800,
     description:
-      "A boxy nylon bomber in olive with a rib-knit collar, cuffs and hem. Cut roomy so it layers over a hoodie.",
+      "A boxy nylon bomber in midnight with gold piping and a rib-knit collar, cuffs and hem. Cut roomy so it layers over a hoodie.",
     story:
       "Designed for Nairobi evenings: light enough for a matatu ride, warm enough for the walk home. Sewn in small runs by a tailor collective in Eastleigh.",
     materials: "Recycled nylon shell, cotton rib trims, brass zip",
     dimensions: "Sizes S–XL · boxy fit",
     leadTime: "In store · made in small runs, ask about your size",
-    hotspot: [-3.85, 2.15, -2.9],
-    inspectView: { theta: 0, dist: 1.7 },
-    model: { kind: "procedural", shape: "bomber", height: 0.62, y: 1.3 },
+    hotspot: [-4.38, 3.15, -3.35],
+    inspectView: { theta: Math.PI / 2, dist: 1.75 },
+    model: { kind: "gltf", src: "/models/store/jacket.glb", height: 0.6, y: 1.96 },
   },
   {
     ...common,
@@ -78,15 +79,15 @@ export const storeProducts: Product[] = [
     category: "Tops",
     price: 2400,
     description:
-      "Heavyweight cotton tee with a hand-printed sunburst panel across the chest. Each print is pulled one at a time.",
+      "Heavyweight cotton tee in undyed cream with a tonal sunburst print across the chest. Each print is pulled one at a time.",
     story:
       "The sunburst is screen-printed in-house, so the ink sits a little different on every shirt. Washes soft, keeps its shape.",
     materials: "240 gsm combed cotton, water-based ink",
     dimensions: "Sizes S–XXL · relaxed fit",
     leadTime: "In store · restocked weekly",
-    hotspot: [3.85, 2.15, -2.9],
-    inspectView: { theta: 0, dist: 1.7 },
-    model: { kind: "procedural", shape: "tee", height: 0.7, y: 1.3 },
+    hotspot: [4.38, 3.1, -3.35],
+    inspectView: { theta: -Math.PI / 2, dist: 1.75 },
+    model: { kind: "gltf", src: "/models/store/tee-nour.glb", height: 0.52, y: 2.0 },
   },
   {
     ...common,
@@ -96,15 +97,15 @@ export const storeProducts: Product[] = [
     category: "Footwear",
     price: 9500,
     description:
-      "A clean low-top in off-white leather with an orange heel tab and a gum-coloured sole. Wears in, doesn't wear out.",
+      "A washed-blue canvas high-top with cream laces and a chunky rubber sole. Wears in, doesn't wear out.",
     story:
-      "Built on a classic court last and finished by hand in Nairobi. The leather is vegetable-tanned, so it creases and darkens with use.",
-    materials: "Vegetable-tanned leather, natural rubber sole, cotton laces",
+      "Built on a classic court last and finished by hand in Nairobi. The canvas is garment-dyed, so every pair fades a little differently.",
+    materials: "Garment-dyed canvas, natural rubber sole, cotton laces",
     dimensions: "EU 38–46",
     leadTime: "In store · other sizes within 5 days",
     hotspot: [-2.0, 1.75, -6.0],
     inspectView: { dist: 1.2 },
-    model: { kind: "procedural", shape: "sneakers", height: 0.14, y: 0.9 },
+    model: { kind: "gltf", src: "/models/store/sneakers.glb", height: 0.16, y: 0.82 },
   },
   {
     ...common,
@@ -121,7 +122,7 @@ export const storeProducts: Product[] = [
     leadTime: "In store",
     hotspot: [1.3, 2.0, -8.2],
     inspectView: { dist: 0.95 },
-    model: { kind: "procedural", shape: "cap", height: 0.12, y: 1.15 },
+    model: { kind: "gltf", src: "/models/store/cap.glb", height: 0.13, y: 1.09 },
   },
   {
     ...common,

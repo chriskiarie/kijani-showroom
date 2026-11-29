@@ -22,3 +22,10 @@ await mkdir('public/textures',{recursive:true});
 await sharp(path.join(tex,'herringbone_parquet_diff_1k.jpg')).resize(1024,1024).webp({quality:80}).toFile('public/textures/herringbone-diffuse.webp');
 await sharp(path.join(tex,'herringbone_parquet_arm_1k.jpg')).resize(1024,1024).webp({quality:80}).toFile('public/textures/herringbone-arm.webp');
 await sharp(path.join(tex,'herringbone_parquet_nor_gl_1k.jpg')).resize(512,512).webp({quality:80}).toFile('public/textures/herringbone-normal.webp');
+
+// Store floor: Poly Haven terrazzo tiles (CC0). Diffuse 1024, normal 512, ARM 1024.
+const terrazzo = 'assets-src/store/textures';
+await sharp(path.join(terrazzo,'terrazzo-diffuse.jpg')).resize(1024,1024).webp({quality:82}).toFile('public/textures/terrazzo-diffuse.webp');
+await sharp(path.join(terrazzo,'terrazzo-arm.jpg')).resize(1024,1024).webp({quality:80}).toFile('public/textures/terrazzo-arm.webp');
+await sharp(path.join(terrazzo,'terrazzo-normal.jpg')).resize(512,512).webp({quality:80}).toFile('public/textures/terrazzo-normal.webp');
+console.log('terrazzo floor maps');

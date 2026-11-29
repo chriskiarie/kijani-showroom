@@ -347,9 +347,21 @@ export const shop = {
     },
   ],
   credits: [
-    { item: "3D models", creator: "Poly Haven contributors", licence: "CC0", url: "https://polyhaven.com/models" },
+    { item: "3D models (Kijani House)", creator: "Poly Haven contributors", licence: "CC0", url: "https://polyhaven.com/models" },
+    {
+      item: "3D models (Mtaani Supply Co.)",
+      creator:
+        "Polygonal Mind, Nour, J-Toastie, Poly by Google, reyshapes, iPoly3D, TRASH-TANUKI, MilkAndBanana / Poly Pizza; Poly Haven contributors",
+      licence: "CC0 1.0 and CC BY 3.0",
+      url: "https://poly.pizza",
+    },
     { item: "HDRI lighting", creator: "Greg Zaal / Poly Haven", licence: "CC0", url: "https://polyhaven.com/a/spruit_sunrise" },
-    { item: "Herringbone floor texture", creator: "Poly Haven contributors", licence: "CC0", url: "https://polyhaven.com/a/herringbone_parquet" },
+    {
+      item: "Floor textures",
+      creator: "Poly Haven contributors (herringbone parquet, terrazzo tiles)",
+      licence: "CC0",
+      url: "https://polyhaven.com/textures",
+    },
     { item: "Product photography", creator: "Mikhail Nilov, RDNE Stock project, Anete Lusina, Max Vakhtbovycn, Rachel Claire, Julia Filirovska, Ivan Samkov / Pexels", licence: "Pexels License", url: "https://www.pexels.com/license/" },
     { item: "Typefaces", creator: "Fraunces by Undercase Type, Manrope by Mikhail Sharanda", licence: "SIL Open Font License 1.1", url: "https://fonts.google.com" },
   ] satisfies Credit[],

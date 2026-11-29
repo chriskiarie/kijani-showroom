@@ -15,9 +15,33 @@ CC0 needs no attribution, but we credit the source anyway.
 | Brass Candleholders | <https://polyhaven.com/a/brass_candleholders> |
 | Ceramic Pot | <https://polyhaven.com/a/ceramic_pot> |
 | Calathea Orbifolia | <https://polyhaven.com/a/calathea_orbifolia_01> |
+| Potted Plant 01 (store) | <https://polyhaven.com/a/potted_plant_01> |
+| Vintage Suitcase (store) | <https://polyhaven.com/a/vintage_suitcase> |
+| Ottoman 01 (store) | <https://polyhaven.com/a/Ottoman_01> |
 
 Optimised with `gltf-transform` (Meshopt compression + WebP textures). Original
 files are in `assets-src/models/` locally and are not committed.
+
+## 3D models — Poly Pizza (store)
+
+The Mtaani Supply Co. props use these free models. CC BY 3.0 models are
+attributed here and on the `/credits/` page; CC0 needs no attribution but is
+credited anyway.
+
+| Model | Creator | Licence | Source |
+| --- | --- | --- | --- |
+| Jacket (bomber) | Polygonal Mind | CC0 1.0 | <https://poly.pizza/m/eeKk3ObCbf> |
+| T Shirt | Nour | CC BY 3.0 | <https://poly.pizza/m/oZOt671DyI> |
+| Cap | J-Toastie | CC BY 3.0 | <https://poly.pizza/m/aWxhfEnYwl> |
+| Sneakers | Poly by Google | CC BY 3.0 | <https://poly.pizza/m/2cAXk_gG3Eh> |
+| Mannequin | reyshapes | CC0 1.0 | <https://poly.pizza/m/tYwjQJvcFX> |
+| Record Player | Poly by Google | CC BY 3.0 | <https://poly.pizza/m/4-d0cvpHjpS> |
+| Speaker | iPoly3D | CC0 1.0 | <https://poly.pizza/m/zOQOThSpuo> |
+| Vinyl Stack | TRASH-TANUKI | CC BY 3.0 | <https://poly.pizza/m/7leUA3Sg4iV> |
+| Hanger rail | MilkAndBanana | CC0 1.0 | <https://poly.pizza/m/hTpVcqXq4i> |
+
+Downloaded and optimised by `scripts/fetch-store-assets.mjs` (Meshopt + WebP).
+Output lives in `public/models/store/`.
 
 ## Environment & textures — Poly Haven, CC0
 
@@ -25,6 +49,7 @@ files are in `assets-src/models/` locally and are not committed.
 | --- | --- | --- |
 | Spruit Sunrise HDRI (1k) | Greg Zaal | <https://polyhaven.com/a/spruit_sunrise> |
 | Herringbone Parquet (diffuse/normal/ARM) | Poly Haven contributors | <https://polyhaven.com/a/herringbone_parquet> |
+| Terrazzo Tiles (diffuse/normal/ARM) | Poly Haven contributors | <https://polyhaven.com/a/terrazzo_tiles> |
 
 ## Photography — Pexels License
 
@@ -53,9 +78,12 @@ Both are self-hosted as variable `woff2` files in `src/app/fonts/`.
 
 ## Mtaani Supply Co. (second room)
 
-The clothing store, its sign, garments, sneakers, cap, sculpture and music
-posters are original procedural artwork generated in code. The poster titles
-and bands are fictional. No third-party photos or models are used in that room.
+The store architecture, rails, instanced rail garments and "Resonance" sculpture
+are original procedural artwork generated in code. The hero garments, sneakers,
+cap, mannequin, plants, luggage and record-shop props are the free glTF models
+listed above. The music posters are original generated canvas art; the poster
+titles and bands are fictional. Poster artwork is designed to be swapped for the
+owner's own images later.
 
 ## Software
 

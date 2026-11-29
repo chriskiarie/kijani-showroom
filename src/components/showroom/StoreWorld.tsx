@@ -1,25 +1,24 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { storeBrand, storeProducts } from "@/config/store";
 import { GlassDoor } from "./Door";
-import { Hotspot } from "./Products";
+import { GltfProp, Hotspot } from "./Products";
 
 /**
  * The second room: Mtaani Supply Co., a clothing store with a record-shop
- * attitude. Everything is procedural (shapes, canvas posters, neon) so the
- * room costs a few KB of JS instead of megabytes of models, and there is no
- * third-party artwork to credit.
+ * attitude. The room shell, rails and centrepiece are procedural; the hero
+ * garments and props are CC0 / CC-BY glTF models (see CREDITS.md) chosen to
+ * match the material quality of the Kijani House room.
  */
 
 type V3 = [number, number, number];
 
 const OLIVE = "#5f6b3a";
 const CREAM = "#e8dfcf";
-const ORANGE = "#e2662f";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -524,71 +523,70 @@ function HeroGarment({
   );
 }
 
-/* ---------------------------------------------------------------- small props */
+/* ---------------------------------------------------------------- displays */
 
-function Sneaker({ position, rotY, scale = 1 }: { position: V3; rotY: number; scale?: number }) {
+/**
+ * Flat-mounted hero garment: a dark backboard, two brass stand-offs and the
+ * glTF garment floating a few centimetres proud of the wall. Works for the
+ * T-pose bomber and tee, which read as retail display pieces from the aisle.
+ */
+function WallGarment({
+  src,
+  position,
+  rotationY,
+  width,
+  tint,
+  modelRotationY = 0,
+}: {
+  src: string;
+  position: V3;
+  rotationY: number;
+  width: number;
+  tint?: string;
+  modelRotationY?: number;
+}) {
   return (
-    <group position={position} rotation={[0, rotY, 0]} scale={scale}>
-      {/* gum outsole + white midsole */}
-      <RoundedBox args={[0.31, 0.028, 0.116]} radius={0.012} smoothness={3} position={[0, 0.014, 0]} castShadow>
-        <meshStandardMaterial color="#c9a46a" roughness={0.85} />
-      </RoundedBox>
-      <RoundedBox args={[0.3, 0.04, 0.112]} radius={0.016} smoothness={3} position={[0, 0.048, 0]} castShadow>
-        <meshStandardMaterial color="#f5f1e8" roughness={0.5} />
-      </RoundedBox>
-      {/* upper: toe box, vamp, heel counter */}
-      <mesh position={[0.095, 0.085, 0]} scale={[0.082, 0.04, 0.052]} castShadow>
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshStandardMaterial color="#efe9dc" roughness={0.45} />
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 0.33, -0.05]} castShadow receiveShadow>
+        <boxGeometry args={[width + 0.16, 0.8, 0.035]} />
+        <meshStandardMaterial color="#121110" roughness={0.72} metalness={0.15} />
       </mesh>
-      <RoundedBox args={[0.17, 0.062, 0.096]} radius={0.026} smoothness={3} position={[0.0, 0.1, 0]} castShadow>
-        <meshStandardMaterial color="#efe9dc" roughness={0.45} />
-      </RoundedBox>
-      <RoundedBox args={[0.075, 0.1, 0.1]} radius={0.028} smoothness={3} position={[-0.105, 0.105, 0]} castShadow>
-        <meshStandardMaterial color="#e6dfd0" roughness={0.5} />
-      </RoundedBox>
-      {/* collar opening + tongue */}
-      <mesh position={[-0.06, 0.146, 0]} scale={[0.05, 0.012, 0.036]}>
-        <sphereGeometry args={[1, 16, 10]} />
-        <meshStandardMaterial color="#1a1816" roughness={0.9} />
+      <mesh position={[0, 0.33, -0.027]}>
+        <boxGeometry args={[width + 0.08, 0.72, 0.006]} />
+        <meshStandardMaterial color="#1d1a17" roughness={0.92} />
       </mesh>
-      <RoundedBox args={[0.05, 0.06, 0.04]} radius={0.015} smoothness={2} position={[0.012, 0.14, 0]} rotation={[0, 0, -0.55]}>
-        <meshStandardMaterial color="#d8d0bf" roughness={0.7} />
-      </RoundedBox>
-      {/* laces */}
-      {[0.03, 0.055, 0.08].map((x) => (
-        <Box key={x} p={[x, 0.137 - (x - 0.03) * 0.8, 0]} s={[0.011, 0.006, 0.07]} color="#fbf8f0" rough={0.9} rotY={0} />
-      ))}
-      {/* orange side stripe + heel tab */}
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[0.0, 0.095, side * 0.0485]} rotation={[0, 0, 0.3]}>
-          <boxGeometry args={[0.14, 0.012, 0.004]} />
-          <meshStandardMaterial color={ORANGE} roughness={0.6} />
+      <Suspense fallback={null}>
+        <GltfProp src={src} height={width} fit="width" position={[0, 0.06, 0.035]} tint={tint} />
+      </Suspense>
+      {[0.12, 0.54].map((y) => (
+        <mesh key={y} position={[0, y, -0.018]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.07, 8]} />
+          <meshStandardMaterial color="#c9a05a" metalness={0.9} roughness={0.3} />
         </mesh>
       ))}
-      <RoundedBox args={[0.014, 0.035, 0.05]} radius={0.005} smoothness={2} position={[-0.148, 0.12, 0]}>
-        <meshStandardMaterial color={ORANGE} roughness={0.6} />
-      </RoundedBox>
     </group>
   );
 }
 
-function Cap({ position }: { position: V3 }) {
+function MannequinDisplay({ position, rotationY }: { position: V3; rotationY: number }) {
   return (
-    <group position={position}>
-      <mesh position={[0, 0.045, 0]} scale={[1, 0.82, 1.04]} castShadow>
-        <sphereGeometry args={[0.1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color="#cdbf9f" roughness={0.85} side={THREE.DoubleSide} />
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh position={[0, 0.035, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.34, 0.38, 0.07, 36]} />
+        <meshStandardMaterial color="#141210" roughness={0.45} metalness={0.25} />
       </mesh>
-      <mesh position={[0, 0.04, 0.095]} rotation={[0.18, 0, 0]} scale={[1.05, 1, 0.8]} castShadow>
-        <cylinderGeometry args={[0.1, 0.1, 0.008, 28, 1, false, Math.PI * 0.5, Math.PI]} />
-        <meshStandardMaterial color="#cdbf9f" roughness={0.8} side={THREE.DoubleSide} />
+      <mesh position={[0, 0.072, 0]}>
+        <cylinderGeometry args={[0.335, 0.335, 0.006, 36]} />
+        <meshStandardMaterial color="#c9a05a" metalness={0.92} roughness={0.28} />
       </mesh>
-      <mesh position={[0, 0.13, 0]}>
-        <sphereGeometry args={[0.012, 12, 8]} />
-        <meshStandardMaterial color="#cdbf9f" roughness={0.8} />
-      </mesh>
-      <Box p={[0, 0.07, 0.088]} s={[0.05, 0.016, 0.004]} color={ORANGE} rough={0.7} />
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/mannequin.glb"
+          height={1.72}
+          position={[0, 0.07, 0]}
+          rotationY={0}
+        />
+      </Suspense>
     </group>
   );
 }
@@ -743,12 +741,40 @@ function Interior({ shadows }: { shadows: boolean }) {
   const neon = useCanvasTexture(drawNeon, 1024, 256);
   const decal = useCanvasTexture(drawSunburst, 256, 256);
 
+  const floor = useTexture({
+    map: "/textures/terrazzo-diffuse.webp",
+    normalMap: "/textures/terrazzo-normal.webp",
+    roughnessMap: "/textures/terrazzo-arm.webp",
+  });
+
+  const floorMaps = useMemo(() => {
+    for (const texture of [floor.map, floor.normalMap, floor.roughnessMap]) {
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(5.4, 6.3);
+      texture.anisotropy = 8;
+      texture.needsUpdate = true;
+    }
+    floor.map.colorSpace = THREE.SRGBColorSpace;
+    floor.normalMap.colorSpace = THREE.NoColorSpace;
+    floor.roughnessMap.colorSpace = THREE.NoColorSpace;
+    return floor;
+  }, [floor]);
+
   return (
     <group>
       {/* shell */}
       <mesh position={[0, 0.001, -5.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[9.4, 11]} />
-        <meshStandardMaterial color="#6b655c" roughness={0.38} metalness={0.08} envMapIntensity={0.8} />
+        <meshStandardMaterial
+          map={floorMaps.map}
+          normalMap={floorMaps.normalMap}
+          roughnessMap={floorMaps.roughnessMap}
+          color="#cfcabf"
+          roughness={0.5}
+          metalness={0.04}
+          envMapIntensity={0.7}
+        />
       </mesh>
       <Box p={[0, 0.006, -5.5]} s={[0.05, 0.006, 10.4]} color="#c9a05a" metal={0.9} rough={0.3} cast={false} />
       <Box p={[0, 3.5, -5.5]} s={[9.4, 0.12, 11]} color="#141211" rough={0.95} />
@@ -786,42 +812,35 @@ function Interior({ shadows }: { shadows: boolean }) {
       {/* till */}
       <Box p={[0.35, 1.15, -8.3]} s={[0.4, 0.2, 0.34]} color="#2a2825" rough={0.5} />
       <Box p={[0.35, 1.32, -8.38]} s={[0.3, 0.2, 0.02]} color="#101010" rough={0.3} rotY={0} />
-      {/* turntable + speakers */}
-      <Box p={[-1.05, 1.08, -8.2]} s={[0.5, 0.06, 0.4]} color="#1b1917" rough={0.4} />
-      <mesh position={[-1.1, 1.12, -8.2]} castShadow>
-        <cylinderGeometry args={[0.15, 0.15, 0.012, 32]} />
-        <meshStandardMaterial color="#0a0a0a" roughness={0.25} metalness={0.4} />
-      </mesh>
-      <mesh position={[-1.1, 1.119, -8.2]}>
-        <cylinderGeometry args={[0.05, 0.05, 0.014, 20]} />
-        <meshStandardMaterial color={ORANGE} roughness={0.5} />
-      </mesh>
+      {/* record player, vinyl and the shop speakers */}
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/record-player.glb"
+          height={0.26}
+          position={[-1.05, 1.05, -8.28]}
+          rotationY={-0.28}
+        />
+      </Suspense>
       {[-3.9, 3.9].map((x) => (
-        <group key={x}>
-          <Box p={[x, 0.95, -10.55]} s={[0.5, 0.85, 0.4]} color="#14120f" rough={0.6} />
-          <mesh position={[x, 0.82, -10.34]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.16, 0.16, 0.02, 24]} />
-            <meshStandardMaterial color="#26231f" roughness={0.5} />
-          </mesh>
-          <mesh position={[x, 1.2, -10.34]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.07, 0.07, 0.02, 20]} />
-            <meshStandardMaterial color="#26231f" roughness={0.5} />
-          </mesh>
-          <Box p={[x, 0.26, -10.55]} s={[0.12, 0.52, 0.12]} color="#0b0a09" metal={0.5} rough={0.5} />
-        </group>
+        <Suspense key={x} fallback={null}>
+          <GltfProp
+            src="/models/store/speaker.glb"
+            height={0.88}
+            position={[x, 0.02, -10.45]}
+            rotationY={x < 0 ? 0.22 : -0.22}
+          />
+        </Suspense>
       ))}
       {/* record crate shelf behind the counter */}
       <Box p={[-2.6, 0.55, -10.6]} s={[1.6, 0.04, 0.4]} color="#a3743f" rough={0.6} />
-      {Array.from({ length: 22 }).map((_, i) => (
-        <Box
-          key={i}
-          p={[-3.3 + i * 0.065, 0.74, -10.6]}
-          s={[0.04, 0.34, 0.32]}
-          color={["#c8502e", "#e0b04a", "#2e5d4b", "#e8dfcf", "#3b4a8a", "#1d1b1a"][i % 6]}
-          rough={0.8}
-          rotY={0}
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/vinyl-stack.glb"
+          height={0.34}
+          position={[-2.55, 0.58, -10.55]}
+          rotationY={0.18}
         />
-      ))}
+      </Suspense>
 
       {/* rails */}
       <Rail x={-3.85} z0={-2.5} z1={-7.5} flip={-1} />
@@ -831,6 +850,30 @@ function Interior({ shadows }: { shadows: boolean }) {
       <HeroGarment position={[-3.85, 1.58, -2.9]} long color={OLIVE} />
       <HeroGarment position={[3.85, 1.58, -2.9]} long={false} color={CREAM} decal={decal} />
 
+      {/* the two flag pieces, mounted flat like a shop display */}
+      <WallGarment
+        src="/models/store/jacket.glb"
+        position={[-4.6, 1.96, -3.35]}
+        rotationY={Math.PI / 2}
+        width={1.2}
+      />
+      <WallGarment
+        src="/models/store/tee-nour.glb"
+        position={[4.6, 2.0, -3.35]}
+        rotationY={-Math.PI / 2}
+        width={1.12}
+        tint="#e8dfcf"
+      />
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/hanger.glb"
+          height={0.92}
+          fit="width"
+          position={[-4.58, 1.5, -1.35]}
+          rotationY={Math.PI / 2}
+        />
+      </Suspense>
+
       {/* sneaker table */}
       <Box p={[-2.0, 0.8, -6.0]} s={[0.9, 0.04, 0.9]} color="#2b2723" rough={0.45} />
       {[-0.36, 0.36].flatMap((dx) =>
@@ -838,23 +881,72 @@ function Interior({ shadows }: { shadows: boolean }) {
           <Box key={`${dx}-${dz}`} p={[-2.0 + dx, 0.39, -6.0 + dz]} s={[0.04, 0.78, 0.04]} color="#161412" metal={0.6} rough={0.45} />
         )),
       )}
-      <Sneaker position={[-2.12, 0.822, -5.92]} rotY={-0.55} scale={1.35} />
-      <Sneaker position={[-1.9, 0.822, -6.15]} rotY={-0.15} scale={1.35} />
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/sneakers.glb"
+          height={0.16}
+          position={[-2.0, 0.822, -6.0]}
+          rotationY={-0.42}
+        />
+      </Suspense>
 
       {/* cap on the counter */}
       <mesh position={[1.3, 1.07, -8.2]} castShadow>
         <cylinderGeometry args={[0.09, 0.1, 0.04, 20]} />
         <meshStandardMaterial color="#26231f" roughness={0.6} />
       </mesh>
-      <Cap position={[1.3, 1.09, -8.2]} />
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/cap.glb"
+          height={0.13}
+          position={[1.3, 1.09, -8.2]}
+          rotationY={0.55}
+          tint="#cdbb96"
+        />
+      </Suspense>
 
       {/* the centrepiece */}
       <Sculpture />
+
+      {/* mannequin, ottoman, luggage and greenery */}
+      <MannequinDisplay position={[3.3, 0, -1.45]} rotationY={-0.6} />
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/Ottoman_01.glb"
+          height={0.44}
+          position={[-1.95, 0, -4.15]}
+          rotationY={0.32}
+        />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GltfProp
+          src="/models/store/vintage_suitcase.glb"
+          height={0.42}
+          position={[-4.02, 0, -1.2]}
+          rotationY={0.48}
+        />
+      </Suspense>
+      {[
+        { p: [4.22, 0, -0.5] as V3, r: -0.5 },
+        { p: [3.78, 0, -9.72] as V3, r: -0.25 },
+      ].map(({ p, r }) => (
+        <Suspense key={`${p[0]}-${p[2]}`} fallback={null}>
+          <GltfProp
+            src="/models/store/potted_plant_01.glb"
+            height={1.06}
+            position={p}
+            rotationY={r}
+          />
+        </Suspense>
+      ))}
 
       {/* lighting */}
       <Spot position={[-2.8, 3.3, -3.4]} target={[-3.85, 1.2, -3.8]} intensity={34} angle={0.75} />
       <Spot position={[-2.8, 3.3, -6.3]} target={[-3.85, 1.2, -6.0]} intensity={34} angle={0.75} />
       <Spot position={[2.9, 3.3, -3.0]} target={[3.85, 1.2, -3.4]} intensity={34} angle={0.75} />
+      <Spot position={[-2.4, 3.3, -3.45]} target={[-4.5, 2.25, -3.35]} intensity={30} angle={0.46} color="#ffe6c4" />
+      <Spot position={[2.4, 3.3, -3.45]} target={[4.5, 2.25, -3.35]} intensity={30} angle={0.46} color="#ffe6c4" />
+      <Spot position={[2.5, 3.3, -0.9]} target={[3.3, 1.2, -1.45]} intensity={22} angle={0.5} color="#fff0d8" />
       <Spot position={[-1.1, 3.3, -5.8]} target={[-2.0, 0.9, -6.0]} intensity={26} angle={0.5} />
       <Spot position={[0, 3.3, -6.9]} target={[0, 1.0, -8.2]} intensity={40} angle={0.8} />
       <Spot position={[-1.4, 3.3, -8.6]} target={[-1.4, 2.0, -10.9]} intensity={36} angle={0.85} color="#ffe0b8" />

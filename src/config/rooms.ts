@@ -115,6 +115,18 @@ const store: RoomConfig = {
     { x0: 1.5, x1: 3.3, z0: -6.3, z1: -4.5 },
     // counter (the ends stay open so you can walk behind it)
     { x0: -1.95, x1: 1.95, z0: -8.95, z1: -7.45 },
+    // mannequin plinth
+    { x0: 2.9, x1: 3.75, z0: -1.9, z1: -1.0 },
+    // ottoman in the middle of the floor
+    { x0: -2.45, x1: -1.45, z0: -4.65, z1: -3.65 },
+    // suitcase stack by the hook rail
+    { x0: -4.45, x1: -3.55, z0: -1.75, z1: -0.6 },
+    // plants
+    { x0: 3.8, x1: 4.5, z0: -0.95, z1: -0.05 },
+    { x0: 3.35, x1: 4.2, z0: -10.15, z1: -9.3 },
+    // speakers behind the counter
+    { x0: -4.35, x1: -3.45, z0: -10.85, z1: -10.0 },
+    { x0: 3.45, x1: 4.35, z0: -10.85, z1: -10.0 },
   ],
   zones: storeZones,
   productSlugs: storeProducts.map((product) => product.slug),

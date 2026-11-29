@@ -11,16 +11,26 @@ import { shop, type Product } from "@/config/shop";
  * material keeps the look, avoids shader stalls on integrated GPUs, and lets
  * us guarantee the same lighting response across every asset.
  */
-function GltfProp({
+export function GltfProp({
   src,
   height,
   position,
   rotationY = 0,
+  rotation,
+  fit = "height",
+  scale = 1,
+  tint,
 }: {
   src: string;
+  /** Target size, measured on the axis picked by `fit`. */
   height: number;
   position: [number, number, number];
   rotationY?: number;
+  rotation?: [number, number, number];
+  fit?: "height" | "width" | "max";
+  scale?: number;
+  /** Multiplied into each material colour — a cheap way to match a palette. */
+  tint?: string;
 }) {
   const { scene } = useGLTF(src, false, true);
 
@@ -58,6 +68,7 @@ function GltfProp({
         if (material instanceof THREE.MeshPhysicalMaterial) {
           standard.envMapIntensity = material.envMapIntensity;
         }
+        if (tint) standard.color.multiply(new THREE.Color(tint));
         created.push(standard);
         return standard;
       });
@@ -68,9 +79,10 @@ function GltfProp({
     const box = new THREE.Box3().setFromObject(clone);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const factor = size.y > 0 ? height / size.y : 1;
+    const measure = fit === "width" ? size.x : fit === "max" ? Math.max(size.x, size.y, size.z) : size.y;
+    const factor = measure > 0 ? height / measure : 1;
     return { clone, factor, center, minY: box.min.y, created };
-  }, [scene, height]);
+  }, [scene, height, fit, tint]);
 
   useEffect(() => {
     const materials = model.created;
@@ -80,8 +92,8 @@ function GltfProp({
   }, [model]);
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
-      <group scale={model.factor}>
+    <group position={position} rotation={rotation ?? [0, rotationY, 0]}>
+      <group scale={model.factor * scale}>
         <primitive
           object={model.clone}
           position={[-model.center.x, -model.minY, -model.center.z]}
