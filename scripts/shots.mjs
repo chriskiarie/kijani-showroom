@@ -1,4 +1,4 @@
-import { chromium } from "playwright";
+import { chromium } from "/opt/npm-tools/node_modules/playwright/index.mjs";
 import { mkdir } from "node:fs/promises";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4173";
@@ -8,7 +8,7 @@ await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({
   args: [
     "--use-gl=angle",
-    "--use-angle=d3d11",
+    "--use-angle=swiftshader","--enable-unsafe-swiftshader",
     "--ignore-gpu-blocklist",
   ],
 });
