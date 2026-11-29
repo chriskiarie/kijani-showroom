@@ -78,10 +78,10 @@ Both are self-hosted as variable `woff2` files in `src/app/fonts/`.
 
 ## Mtaani Supply Co. (second room)
 
-The store architecture, rails, instanced rail garments and "Resonance" sculpture
-are original procedural artwork generated in code. The hero garments, sneakers,
+The store architecture, rails and pendant lamps are original procedural
+artwork generated in code. The hanging rack garments (instanced), hero garments, sneakers,
 cap, mannequin, plants, luggage and record-shop props are the free glTF models
-listed above. The music posters are original generated canvas art; the poster
+listed above. The wall art is owner-supplied demo imagery (see below); the poster
 titles and bands are fictional. Poster artwork is designed to be swapped for the
 owner's own images later.
 

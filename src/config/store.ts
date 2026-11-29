@@ -2,7 +2,7 @@ import type { Product, Zone } from "./shop";
 
 /**
  * Second room: a clothing store with a record-shop attitude.
- * The architecture, rails and centrepiece are procedural; the hero garments,
+ * The architecture is procedural; the rack garments, hero garments,
  * sneakers, cap, mannequin and record-shop props are CC0 / CC-BY glTF models
  * (see CREDITS.md). Poster art is original, generated canvas work.
  */
@@ -31,8 +31,8 @@ export const storeZones = [
   },
   {
     id: "art",
-    label: "Art piece",
-    description: "Resonance: brass, neon and one very good spotlight.",
+    label: "Plants",
+    description: "A green corner to slow down in, between the rails and the counter.",
     camera: [-0.9, 1.7, -3.2],
     target: [2.4, 1.5, -5.4],
   },
@@ -123,22 +123,5 @@ export const storeProducts: Product[] = [
     hotspot: [1.3, 2.0, -8.2],
     inspectView: { dist: 0.95 },
     model: { kind: "gltf", src: "/models/store/cap.glb", height: 0.13, y: 1.09 },
-  },
-  {
-    ...common,
-    _id: "product-resonance",
-    slug: "resonance",
-    name: "Resonance",
-    category: "Art",
-    price: 185000,
-    description:
-      "A brass knot suspended over a neon ring: the shop's centrepiece, lit to throw slow moving light across the floor.",
-    story:
-      "Resonance is a commission piece, made to be seen from every side. Enquire to commission one for your own space or to see the maker's other work.",
-    materials: "Brass, steel, neon-effect LED ring",
-    dimensions: "H 1.1 m on a 0.9 m plinth",
-    leadTime: "Made to commission · 4–6 weeks",
-    hotspot: [2.4, 2.4, -5.4],
-    model: { kind: "procedural", shape: "sculpture", height: 0.55, y: 1.55 },
   },
 ];

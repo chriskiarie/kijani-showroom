@@ -1,8 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { storeBrand, storeProducts } from "@/config/store";
 import { GlassDoor } from "./Door";
@@ -17,8 +16,6 @@ import { GltfProp, Hotspot } from "./Products";
 
 type V3 = [number, number, number];
 
-const OLIVE = "#5f6b3a";
-const CREAM = "#e8dfcf";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -171,26 +168,6 @@ function drawNeon(ctx: CanvasRenderingContext2D) {
   ctx.fillText("SOUND ON", 512, 128);
 }
 
-function drawSunburst(ctx: CanvasRenderingContext2D) {
-  ctx.clearRect(0, 0, 256, 256);
-  ctx.translate(128, 128);
-  for (let i = 0; i < 18; i += 1) {
-    ctx.rotate((Math.PI * 2) / 18);
-    ctx.fillStyle = i % 2 ? "#e2662f" : "#151311";
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-18, -122);
-    ctx.lineTo(18, -122);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#e8dfcf";
-  ctx.beginPath();
-  ctx.arc(128, 128, 34, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 /** Non-suspending image loader: a missing file just leaves the slot empty. */
 function useImageTexture(src: string) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
@@ -271,133 +248,255 @@ function PosterWall() {
 
 /* ------------------------------------------------------------------ garments */
 
-function teeShape(long: boolean) {
-  const s = new THREE.Shape();
-  const sleeveEnd = long ? -0.58 : -0.27;
-  const pts: [number, number][] = long
-    ? [
-        [-0.07, 0], [0.07, 0], [0.18, -0.03], [0.34, -0.1], [0.4, sleeveEnd],
-        [0.31, sleeveEnd - 0.02], [0.22, -0.24], [0.2, -0.7], [-0.2, -0.7],
-        [-0.22, -0.24], [-0.31, sleeveEnd - 0.02], [-0.4, sleeveEnd], [-0.34, -0.1], [-0.18, -0.03],
-      ]
-    : [
-        [-0.07, 0], [0.07, 0], [0.18, -0.03], [0.34, -0.12], [0.28, sleeveEnd],
-        [0.19, -0.22], [0.19, -0.7], [-0.19, -0.7], [-0.19, -0.22], [-0.28, sleeveEnd],
-        [-0.34, -0.12], [-0.18, -0.03],
-      ];
-  s.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i += 1) s.lineTo(pts[i][0], pts[i][1]);
-  s.closePath();
-  return s;
+const GARMENT_COLORS = [
+  "#c8502e", "#e0b04a", "#2e5d4b", "#2a2826", "#e8dfcf", "#3b4a8a",
+  "#8a2f3b", "#d9d3c4", "#5b6b4a", "#f0f0f0", "#b8742e", "#22303c",
+];
+
+/** Grey-scale print designs. They multiply with each garment's tint, so one
+ *  texture yields a different-looking shirt in every colour. */
+function drawPrint(kind: number) {
+  return (ctx: CanvasRenderingContext2D) => {
+    const s = 256;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, s, s);
+    if (kind === 0) {
+      // breton stripes
+      ctx.fillStyle = "#8d8d8d";
+      for (let y = 18; y < s; y += 40) ctx.fillRect(0, y, s, 16);
+    } else if (kind === 1) {
+      // kitenge-style geometry, chest panel
+      ctx.fillStyle = "#6e6e6e";
+      for (let r = 0; r < 4; r += 1) {
+        for (let c = 0; c < 4; c += 1) {
+          const x = 36 + c * 56;
+          const y = 70 + r * 40;
+          ctx.beginPath();
+          if ((r + c) % 2) ctx.arc(x, y, 14, 0, Math.PI * 2);
+          else {
+            ctx.moveTo(x - 15, y + 13);
+            ctx.lineTo(x, y - 15);
+            ctx.lineTo(x + 15, y + 13);
+            ctx.closePath();
+          }
+          ctx.fill();
+        }
+      }
+    } else if (kind === 2) {
+      // sun badge
+      ctx.fillStyle = "#555555";
+      ctx.beginPath();
+      ctx.arc(128, 108, 34, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 16; i += 1) {
+        const a = (i / 16) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(128 + Math.cos(a - 0.08) * 46, 108 + Math.sin(a - 0.08) * 46);
+        ctx.lineTo(128 + Math.cos(a) * 66, 108 + Math.sin(a) * 66);
+        ctx.lineTo(128 + Math.cos(a + 0.08) * 46, 108 + Math.sin(a + 0.08) * 46);
+        ctx.fill();
+      }
+    } else {
+      // colour-block yoke and pocket
+      ctx.fillStyle = "#9a9a9a";
+      ctx.fillRect(0, 0, s, 84);
+      ctx.fillStyle = "#6a6a6a";
+      ctx.fillRect(150, 120, 54, 52);
+    }
+  };
+}
+const drawPrint0 = drawPrint(0);
+const drawPrint1 = drawPrint(1);
+const drawPrint2 = drawPrint(2);
+const drawPrint3 = drawPrint(3);
+
+/** Re-pack a (possibly quantised) glTF mesh into plain float attributes so it
+ *  can be reshaped and instanced freely. */
+function floatGeometry(source: THREE.BufferGeometry, matrix: THREE.Matrix4) {
+  const geo = new THREE.BufferGeometry();
+  for (const name of ["position", "normal", "uv"]) {
+    const attr = source.getAttribute(name);
+    if (!attr) continue;
+    const out = new Float32Array(attr.count * attr.itemSize);
+    for (let i = 0; i < attr.count; i += 1) {
+      out[i * attr.itemSize] = attr.getX(i);
+      out[i * attr.itemSize + 1] = attr.getY(i);
+      if (attr.itemSize > 2) out[i * attr.itemSize + 2] = attr.getZ(i);
+    }
+    geo.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize));
+  }
+  if (source.index) geo.setIndex(Array.from(source.index.array));
+  geo.applyMatrix4(matrix);
+  return geo;
 }
 
-function useGarmentGeometry(long: boolean, depth: number) {
+type GarmentSpec = { src: string; width: number; height: number; turn: number; planarUv: boolean };
+
+/** One garment mesh, centred on its shoulder line and scaled to a hanging size. */
+function useGarmentGeometry({ src, width, height, turn, planarUv }: GarmentSpec) {
+  const { scene } = useGLTF(src, false, true);
   const geometry = useMemo(() => {
-    const geo = new THREE.ExtrudeGeometry(teeShape(long), {
-      depth,
-      bevelEnabled: true,
-      bevelThickness: 0.01,
-      bevelSize: 0.01,
-      bevelSegments: 1,
+    scene.updateMatrixWorld(true);
+    let mesh: THREE.Mesh | null = null;
+    scene.traverse((child) => {
+      if (!mesh && child instanceof THREE.Mesh) mesh = child;
     });
-    geo.translate(0, 0, -depth / 2);
+    const found = mesh as THREE.Mesh | null;
+    if (!found) return new THREE.BufferGeometry();
+    const geo = floatGeometry(found.geometry, found.matrixWorld);
+    if (turn) geo.rotateY(turn);
+    geo.computeBoundingBox();
+    const box = geo.boundingBox!;
+    const cx = (box.min.x + box.max.x) / 2;
+    const cz = (box.min.z + box.max.z) / 2;
+    geo.translate(-cx, -box.max.y, -cz);
+    const w = box.max.x - box.min.x;
+    const h = box.max.y - box.min.y;
+    if (planarUv) {
+      const pos = geo.getAttribute("position");
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i += 1) {
+        uv[i * 2] = pos.getX(i) / w + 0.5;
+        uv[i * 2 + 1] = pos.getY(i) / h + 1;
+      }
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    }
+    geo.scale(width / w, height / h, width / w);
     return geo;
-  }, [long, depth]);
+  }, [scene, width, height, turn, planarUv]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return geometry;
 }
 
-const GARMENT_COLORS = [
-  "#c8502e", "#e0b04a", "#2e5d4b", "#1d1b1a", "#e8dfcf", "#3b4a8a",
-  "#8a2f3b", "#d9d3c4", "#5b6b4a", "#f0f0f0", "#b8742e", "#22303c",
-];
+type Slot = { x: number; z: number; yaw: number; scale: number; color: THREE.Color; kind: number };
 
-function Rail({ x, z0, z1, flip }: { x: number; z0: number; z1: number; flip: number }) {
-  const tees = useGarmentGeometry(false, 0.05);
-  const longs = useGarmentGeometry(true, 0.06);
-  const teeRef = useRef<THREE.InstancedMesh>(null);
-  const longRef = useRef<THREE.InstancedMesh>(null);
+const KIND_COUNT = 6; // 0-3 printed tees, 4 plain tee, 5 jacket
+
+/**
+ * Every hanging garment in the shop. All pieces of one design share a single
+ * InstancedMesh, so both rails cost six draw calls in total.
+ */
+function Garments({ rails }: { rails: { x: number; z0: number; z1: number; flip: number }[] }) {
+  const tee = useGarmentGeometry({ src: "/models/store/tee-nour.glb", width: 0.5, height: 0.62, turn: 0, planarUv: true });
+  const jacket = useGarmentGeometry({ src: "/models/store/jacket.glb", width: 0.6, height: 0.5, turn: Math.PI / 2, planarUv: false });
+  const jacketSource = useGLTF("/models/store/jacket.glb", false, true).scene;
+  const jacketMap = useMemo(() => {
+    let map: THREE.Texture | null = null;
+    jacketSource.traverse((child) => {
+      if (!map && child instanceof THREE.Mesh) {
+        const material = child.material as THREE.MeshStandardMaterial;
+        map = material.map ?? null;
+      }
+    });
+    return map as THREE.Texture | null;
+  }, [jacketSource]);
+
+  const prints = [
+    useCanvasTexture(drawPrint0, 256, 256),
+    useCanvasTexture(drawPrint1, 256, 256),
+    useCanvasTexture(drawPrint2, 256, 256),
+    useCanvasTexture(drawPrint3, 256, 256),
+  ];
+
+  const groups = useMemo(() => {
+    const out: Slot[][] = Array.from({ length: KIND_COUNT }, () => []);
+    for (const rail of rails) {
+      const count = Math.floor(Math.abs(rail.z1 - rail.z0) / 0.2);
+      for (let i = 0; i < count; i += 1) {
+        const left = rail.flip < 0;
+        const kind = (i * 7 + (left ? 0 : 3)) % 11 < (left ? 4 : 2) ? 5 : (i * 5 + (left ? 1 : 2)) % 5;
+        out[kind].push({
+          x: rail.x,
+          z: rail.z0 - 0.12 - i * 0.2,
+          yaw: (i % 2 ? 0.95 : -0.85) + Math.sin(i * 1.7) * 0.12,
+          scale: 0.94 + (i % 4) * 0.035,
+          color: new THREE.Color(GARMENT_COLORS[(i * 5 + (left ? 2 : 0)) % GARMENT_COLORS.length]),
+          kind,
+        });
+      }
+    }
+    return out;
+  }, [rails]);
+
+  const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const hookRef = useRef<THREE.InstancedMesh>(null);
-
-  const count = Math.floor(Math.abs(z1 - z0) / 0.19);
+  const hookCount = groups.reduce((n, g) => n + g.length, 0);
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
-    const color = new THREE.Color();
-    let ti = 0;
-    let li = 0;
-    let hi = 0;
-    for (let i = 0; i < count; i += 1) {
-      const z = z0 - 0.1 - i * 0.19;
-      // leave a gap for the hero garment on each rail
-      if (Math.abs(z + 2.9) < 0.2) continue;
-      const longSleeve = (i * 7 + (flip > 0 ? 3 : 0)) % 3 === 0;
-      const yaw = (i % 2 ? 0.55 : -0.5) + Math.sin(i * 1.7) * 0.12;
-      dummy.position.set(x, 1.57, z);
-      dummy.rotation.set(0, yaw, 0);
-      dummy.scale.setScalar(0.96 + (i % 4) * 0.02);
-      dummy.updateMatrix();
-      color.set(GARMENT_COLORS[(i * 5 + (flip > 0 ? 2 : 0)) % GARMENT_COLORS.length]);
-      if (longSleeve) {
-        longRef.current?.setMatrixAt(li, dummy.matrix);
-        longRef.current?.setColorAt(li, color);
-        li += 1;
-      } else {
-        teeRef.current?.setMatrixAt(ti, dummy.matrix);
-        teeRef.current?.setColorAt(ti, color);
-        ti += 1;
-      }
-      if (hookRef.current) {
-        dummy.position.set(x, 1.62, z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(1);
+    let h = 0;
+    groups.forEach((slots, kind) => {
+      const mesh = refs.current[kind];
+      if (!mesh) return;
+      slots.forEach((slot, i) => {
+        dummy.position.set(slot.x, 1.56, slot.z);
+        dummy.rotation.set(0, slot.yaw, 0);
+        dummy.scale.setScalar(slot.scale);
         dummy.updateMatrix();
-        hookRef.current.setMatrixAt(hi, dummy.matrix);
-        hi += 1;
-      }
-    }
-    for (const [ref, n] of [[teeRef, ti], [longRef, li]] as const) {
-      const mesh = ref.current;
-      if (!mesh) continue;
-      mesh.count = n;
+        mesh.setMatrixAt(i, dummy.matrix);
+        // pale tints keep the jacket's own artwork readable
+        mesh.setColorAt(i, kind === 5 ? slot.color.clone().lerp(new THREE.Color("#ffffff"), 0.55) : slot.color);
+        if (hookRef.current) {
+          dummy.position.set(slot.x, 1.6, slot.z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.setScalar(1);
+          dummy.updateMatrix();
+          hookRef.current.setMatrixAt(h, dummy.matrix);
+          h += 1;
+        }
+      });
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    }
-    if (hookRef.current) {
-      hookRef.current.count = hi;
-      hookRef.current.instanceMatrix.needsUpdate = true;
-    }
-  }, [count, flip, x, z0]);
-
-  const railLen = Math.abs(z1 - z0) + 0.5;
-  const midZ = (z0 + z1) / 2;
+    });
+    if (hookRef.current) hookRef.current.instanceMatrix.needsUpdate = true;
+  }, [groups]);
 
   return (
     <group>
-      <instancedMesh ref={teeRef} args={[tees, undefined, count]} castShadow>
-        <meshStandardMaterial color="#ffffff" roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={longRef} args={[longs, undefined, count]} castShadow>
-        <meshStandardMaterial color="#ffffff" roughness={0.95} />
-      </instancedMesh>
-      <instancedMesh ref={hookRef} args={[undefined, undefined, count]}>
+      {groups.map((slots, kind) =>
+        slots.length ? (
+          <instancedMesh
+            key={kind}
+            ref={(mesh) => {
+              refs.current[kind] = mesh;
+            }}
+            args={[kind === 5 ? jacket : tee, undefined, slots.length]}
+            frustumCulled={false}
+          >
+            <meshStandardMaterial
+              color="#ffffff"
+              map={kind < 4 ? prints[kind] : kind === 5 ? jacketMap : null}
+              roughness={kind === 5 ? 0.6 : 0.95}
+              side={THREE.DoubleSide}
+            />
+          </instancedMesh>
+        ) : null,
+      )}
+      <instancedMesh args={[undefined, undefined, hookCount]} ref={hookRef} frustumCulled={false}>
         <cylinderGeometry args={[0.006, 0.006, 0.08, 6]} />
         <meshStandardMaterial color="#9a9288" metalness={0.9} roughness={0.35} />
       </instancedMesh>
+    </group>
+  );
+}
 
-      {/* rail + frame */}
-      <mesh position={[x, 1.65, midZ]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+/** Posts, rail bar and the lower shelf of boxes. */
+function RailFrame({ x, z0, z1 }: { x: number; z0: number; z1: number }) {
+  const railLen = Math.abs(z1 - z0) + 0.5;
+  const midZ = (z0 + z1) / 2;
+  return (
+    <group>
+      <mesh position={[x, 1.65, midZ]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.018, 0.018, railLen, 12]} />
         <meshStandardMaterial color="#b9b2a6" metalness={0.9} roughness={0.28} />
       </mesh>
       {[z0 + 0.2, z1 - 0.2].map((z) => (
         <group key={z}>
-          <Box p={[x, 0.83, z]} s={[0.04, 1.66, 0.04]} color="#161412" metal={0.6} rough={0.45} />
-          <Box p={[x, 0.02, z]} s={[0.7, 0.04, 0.08]} color="#161412" metal={0.6} rough={0.45} />
+          <Box p={[x, 0.83, z]} s={[0.04, 1.66, 0.04]} color="#161412" metal={0.6} rough={0.45} cast={false} />
+          <Box p={[x, 0.02, z]} s={[0.7, 0.04, 0.08]} color="#161412" metal={0.6} rough={0.45} cast={false} />
         </group>
       ))}
-      {/* lower shelf with boxes */}
-      <Box p={[x, 0.3, midZ]} s={[0.6, 0.03, railLen]} color="#a3743f" rough={0.6} />
+      <Box p={[x, 0.3, midZ]} s={[0.6, 0.03, railLen]} color="#a3743f" rough={0.6} cast={false} />
       {Array.from({ length: Math.floor(railLen / 0.55) }).map((_, i) => (
         <Box
           key={i}
@@ -405,57 +504,9 @@ function Rail({ x, z0, z1, flip }: { x: number; z0: number; z1: number; flip: nu
           s={[0.38, 0.16, 0.34]}
           color={["#1d1b1a", "#c8502e", "#e8dfcf", "#2e5d4b"][i % 4]}
           rough={0.85}
+          cast={false}
         />
       ))}
-    </group>
-  );
-}
-
-function HeroGarment({
-  position,
-  long,
-  color,
-  decal,
-}: {
-  position: V3;
-  long: boolean;
-  color: string;
-  decal?: THREE.Texture | null;
-}) {
-  const geometry = useGarmentGeometry(long, long ? 0.13 : 0.09);
-  return (
-    <group position={position}>
-      <mesh geometry={geometry} castShadow>
-        <meshStandardMaterial color={color} roughness={long ? 0.55 : 0.95} />
-      </mesh>
-      {long ? (
-        <>
-          {/* rib hem + collar + zip */}
-          <Box p={[0, -0.675, 0]} s={[0.4, 0.07, 0.15]} color="#3d4425" rough={1} />
-          <Box p={[0, -0.015, 0]} s={[0.16, 0.05, 0.15]} color="#3d4425" rough={1} />
-          <Box p={[0, -0.33, 0.071]} s={[0.012, 0.64, 0.004]} color="#c9a05a" metal={0.9} rough={0.3} />
-          {[-1, 1].map((side) => (
-            <Box
-              key={side}
-              p={[side * 0.355, -0.57, 0]}
-              s={[0.1, 0.05, 0.14]}
-              color="#3d4425"
-              rough={1}
-              rotY={0}
-            />
-          ))}
-        </>
-      ) : decal ? (
-        <mesh position={[0, -0.36, 0.0475]}>
-          <planeGeometry args={[0.27, 0.27]} />
-          <meshStandardMaterial map={decal} transparent roughness={0.9} />
-        </mesh>
-      ) : null}
-      {/* hanger */}
-      <mesh position={[0, 0.045, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 0.09, 6]} />
-        <meshStandardMaterial color="#9a9288" metalness={0.9} roughness={0.35} />
-      </mesh>
     </group>
   );
 }
@@ -473,14 +524,16 @@ function WallGarment({
   rotationY,
   width,
   tint,
-  modelRotationY = 0,
+  fit = "width",
+  turn = 0,
 }: {
   src: string;
   position: V3;
   rotationY: number;
   width: number;
   tint?: string;
-  modelRotationY?: number;
+  fit?: "width" | "max";
+  turn?: number;
 }) {
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -493,7 +546,7 @@ function WallGarment({
         <meshStandardMaterial color="#1d1a17" roughness={0.92} />
       </mesh>
       <Suspense fallback={null}>
-        <GltfProp src={src} height={width} fit="width" position={[0, 0.06, 0.035]} tint={tint} />
+        <GltfProp src={src} height={width} fit={fit} rotationY={turn} position={[0, 0.06, 0.035]} tint={tint} />
       </Suspense>
       {[0.12, 0.54].map((y) => (
         <mesh key={y} position={[0, y, -0.018]}>
@@ -528,56 +581,96 @@ function MannequinDisplay({ position, rotationY }: { position: V3; rotationY: nu
   );
 }
 
-function Sculpture() {
-  const knot = useRef<THREE.Group>(null);
-  const ring = useRef<THREE.Group>(null);
-  const reduced = useRef(false);
+/** Soft radial glow used as a cheap halo around each bulb. */
+function drawHalo(ctx: CanvasRenderingContext2D) {
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,214,150,0.95)");
+  g.addColorStop(0.25, "rgba(255,180,96,0.38)");
+  g.addColorStop(1, "rgba(255,150,60,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+}
 
-  useEffect(() => {
-    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/**
+ * Filament pendant lamps: cord, brass cap, glass envelope, glowing filament
+ * and a halo. They are emissive only (no light each), the spots do the real
+ * lighting, so they add atmosphere for almost no GPU cost.
+ */
+function Pendants({ positions }: { positions: V3[] }) {
+  const halo = useCanvasTexture(drawHalo, 128, 128);
+  const glass = useMemo(() => {
+    const pts: THREE.Vector2[] = [];
+    // ST64-style envelope profile
+    const profile: [number, number][] = [
+      [0.014, 0], [0.02, 0.012], [0.032, 0.03], [0.05, 0.062], [0.064, 0.1],
+      [0.066, 0.135], [0.056, 0.17], [0.036, 0.195], [0.012, 0.205], [0, 0.207],
+    ];
+    for (const [r, y] of profile) pts.push(new THREE.Vector2(r, y));
+    return new THREE.LatheGeometry(pts, 20);
   }, []);
-
-  useFrame((_, delta) => {
-    if (reduced.current) return;
-    const dt = Math.min(delta, 0.05);
-    if (knot.current) knot.current.rotation.y += dt * 0.35;
-    if (ring.current) ring.current.rotation.y -= dt * 0.18;
-  });
+  useEffect(() => () => glass.dispose(), [glass]);
 
   return (
-    <group position={[2.4, 0, -5.4]}>
-      {/* plinth */}
-      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.46, 0.5, 0.9, 40]} />
-        <meshStandardMaterial color="#141210" roughness={0.35} metalness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.9, 0]}>
-        <cylinderGeometry args={[0.5, 0.5, 0.025, 40]} />
-        <meshStandardMaterial color="#c9a05a" metalness={0.95} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.52, 0.56, 48]} />
-        <meshBasicMaterial color="#ff2e88" toneMapped={false} />
-      </mesh>
+    <group>
+      {positions.map(([x, y, z]) => (
+        <group key={`${x}-${z}`} position={[x, y, z]}>
+          <mesh position={[0, 0.3, 0]}>
+            <cylinderGeometry args={[0.004, 0.004, 0.6, 5]} />
+            <meshStandardMaterial color="#0c0b0a" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, -0.0, 0]}>
+            <cylinderGeometry args={[0.022, 0.026, 0.07, 14]} />
+            <meshStandardMaterial color="#c9a05a" metalness={0.92} roughness={0.3} />
+          </mesh>
+          <mesh geometry={glass} position={[0, -0.035, 0]} rotation={[Math.PI, 0, 0]}>
+            <meshStandardMaterial
+              color="#ffe8c4"
+              emissive="#ffb35a"
+              emissiveIntensity={0.55}
+              transparent
+              opacity={0.3}
+              roughness={0.05}
+              metalness={0}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[0, -0.14, 0]}>
+            <torusGeometry args={[0.022, 0.0035, 8, 16]} />
+            <meshBasicMaterial color="#ffd9a0" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, -0.1, 0]}>
+            <cylinderGeometry args={[0.0025, 0.0025, 0.08, 5]} />
+            <meshBasicMaterial color="#ffe6bd" toneMapped={false} />
+          </mesh>
+          {halo ? (
+            <sprite position={[0, -0.13, 0]} scale={[0.62, 0.62, 1]}>
+              <spriteMaterial map={halo} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+            </sprite>
+          ) : null}
+        </group>
+      ))}
+    </group>
+  );
+}
 
-      <group ref={knot} position={[0, 1.55, 0]}>
-        <mesh castShadow>
-          <torusKnotGeometry args={[0.3, 0.07, 180, 18, 2, 3]} />
-          <meshStandardMaterial color="#d9ae62" metalness={0.95} roughness={0.22} envMapIntensity={1.6} />
-        </mesh>
-      </group>
-      <group ref={ring} position={[0, 1.55, 0]}>
-        <mesh>
-          <torusGeometry args={[0.58, 0.014, 12, 96]} />
-          <meshBasicMaterial color="#ff2e88" toneMapped={false} />
-        </mesh>
-        <mesh rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.5, 0.01, 12, 96]} />
-          <meshBasicMaterial color="#35e0ff" toneMapped={false} />
-        </mesh>
-      </group>
-      <pointLight position={[0.2, 1.6, 0.5]} color="#ff2e88" intensity={4.5} distance={4.2} decay={2} />
-      <pointLight position={[-0.3, 1.2, 0.3]} color="#35e0ff" intensity={2.8} distance={3.6} decay={2} />
+/** The right-hand corner: a stand of plants where the sculpture used to be. */
+function PlantCorner() {
+  return (
+    <group>
+      <mesh position={[2.55, 0.04, -5.4]} receiveShadow>
+        <cylinderGeometry args={[1.05, 1.1, 0.08, 40]} />
+        <meshStandardMaterial color="#1b1916" roughness={0.8} />
+      </mesh>
+      {[
+        { src: "/models/store/potted_plant_01.glb", h: 1.25, p: [2.2, 0.08, -5.0] as V3, r: 0.4 },
+        { src: "/models/calathea_orbifolia_01.glb", h: 1.45, p: [3.05, 0.08, -5.75] as V3, r: 1.1 },
+        { src: "/models/store/potted_plant_01.glb", h: 0.8, p: [2.9, 0.08, -4.75] as V3, r: 2.2 },
+        { src: "/models/ceramic_pot.glb", h: 0.5, p: [1.95, 0.08, -5.95] as V3, r: 0.3 },
+      ].map(({ src, h, p, r }) => (
+        <Suspense key={`${src}-${p[0]}-${p[2]}`} fallback={null}>
+          <GltfProp src={src} height={h} position={p} rotationY={r} />
+        </Suspense>
+      ))}
     </group>
   );
 }
@@ -674,9 +767,8 @@ function Exterior() {
   );
 }
 
-function Interior({ shadows }: { shadows: boolean }) {
+function Interior() {
   const neon = useCanvasTexture(drawNeon, 1024, 256);
-  const decal = useCanvasTexture(drawSunburst, 256, 256);
 
   const floor = useTexture({
     map: "/textures/terrazzo-diffuse.webp",
@@ -779,13 +871,26 @@ function Interior({ shadows }: { shadows: boolean }) {
         />
       </Suspense>
 
-      {/* rails */}
-      <Rail x={-3.85} z0={-2.5} z1={-7.5} flip={-1} />
-      <Rail x={3.85} z0={-2.5} z1={-7.5} flip={1} />
+      {/* rails + everything hanging on them */}
+      <RailFrame x={-3.85} z0={-2.5} z1={-7.5} />
+      <RailFrame x={3.85} z0={-2.5} z1={-7.5} />
+      <Suspense fallback={null}>
+        <Garments
+          rails={[
+            { x: -3.85, z0: -2.5, z1: -7.5, flip: -1 },
+            { x: 3.85, z0: -2.5, z1: -7.5, flip: 1 },
+          ]}
+        />
+      </Suspense>
 
-      {/* hero pieces on the rails */}
-      <HeroGarment position={[-3.85, 1.58, -2.9]} long color={OLIVE} />
-      <HeroGarment position={[3.85, 1.58, -2.9]} long={false} color={CREAM} decal={decal} />
+      {/* pendant filament lamps */}
+      <Pendants
+        positions={[
+          [-1.5, 3.2, -2.6], [1.5, 3.2, -2.6],
+          [-1.5, 3.2, -5.6], [1.5, 3.2, -5.6],
+          [-1.4, 3.2, -9.0], [1.4, 3.2, -9.0],
+        ]}
+      />
 
       {/* the two flag pieces, mounted flat like a shop display */}
       <WallGarment
@@ -793,6 +898,8 @@ function Interior({ shadows }: { shadows: boolean }) {
         position={[-4.6, 1.96, -3.35]}
         rotationY={Math.PI / 2}
         width={1.2}
+        fit="max"
+        turn={-Math.PI / 2}
       />
       <WallGarment
         src="/models/store/tee-nour.glb"
@@ -842,8 +949,8 @@ function Interior({ shadows }: { shadows: boolean }) {
         />
       </Suspense>
 
-      {/* the centrepiece */}
-      <Sculpture />
+      {/* plant corner */}
+      <PlantCorner />
 
       {/* mannequin, ottoman, luggage and greenery */}
       <MannequinDisplay position={[3.3, 0, -1.45]} rotationY={-0.6} />
@@ -877,28 +984,17 @@ function Interior({ shadows }: { shadows: boolean }) {
         </Suspense>
       ))}
 
-      {/* lighting */}
-      <Spot position={[-2.8, 3.3, -3.4]} target={[-3.85, 1.2, -3.8]} intensity={34} angle={0.75} />
-      <Spot position={[-2.8, 3.3, -6.3]} target={[-3.85, 1.2, -6.0]} intensity={34} angle={0.75} />
-      <Spot position={[2.9, 3.3, -3.0]} target={[3.85, 1.2, -3.4]} intensity={34} angle={0.75} />
+      {/* lighting: nine wide spots + one fill. The pendants are visual only. */}
+      <Spot position={[-2.6, 3.3, -3.4]} target={[-3.85, 1.0, -4.6]} intensity={46} angle={0.95} distance={12} />
+      <Spot position={[2.6, 3.3, -3.4]} target={[3.85, 1.0, -4.8]} intensity={46} angle={0.95} distance={12} />
       <Spot position={[-2.4, 3.3, -3.45]} target={[-4.5, 2.25, -3.35]} intensity={30} angle={0.46} color="#ffe6c4" />
       <Spot position={[2.4, 3.3, -3.45]} target={[4.5, 2.25, -3.35]} intensity={30} angle={0.46} color="#ffe6c4" />
       <Spot position={[2.5, 3.3, -0.9]} target={[3.3, 1.2, -1.45]} intensity={22} angle={0.5} color="#fff0d8" />
       <Spot position={[-1.1, 3.3, -5.8]} target={[-2.0, 0.9, -6.0]} intensity={26} angle={0.5} />
       <Spot position={[0, 3.3, -6.9]} target={[0, 1.0, -8.2]} intensity={40} angle={0.8} />
-      <Spot position={[-1.4, 3.3, -8.6]} target={[-1.4, 2.0, -10.9]} intensity={36} angle={0.85} color="#ffe0b8" />
-      <Spot position={[1.8, 3.3, -8.6]} target={[1.8, 2.0, -10.9]} intensity={36} angle={0.85} color="#ffe0b8" />
-      <Spot
-        position={[2.4, 3.3, -3.9]}
-        target={[2.4, 1.2, -5.4]}
-        intensity={70}
-        angle={0.42}
-        penumbra={0.65}
-        color="#fff0d8"
-        shadow={shadows}
-      />
-      <pointLight position={[0, 3.0, -1.6]} intensity={7} distance={6.5} decay={2} color="#ffd9b0" />
-      <pointLight position={[0, 3.1, -4.4]} intensity={6} distance={7} decay={2} color="#ffd9b0" />
+      <Spot position={[0, 3.3, -8.6]} target={[0, 2.0, -10.9]} intensity={52} angle={1.0} color="#ffe0b8" />
+      <Spot position={[2.4, 3.3, -3.9]} target={[2.5, 0.8, -5.4]} intensity={40} angle={0.7} color="#fff0d8" />
+      <pointLight position={[0, 3.0, -3.8]} intensity={9} distance={9} decay={2} color="#ffd9b0" />
     </group>
   );
 }
@@ -906,18 +1002,17 @@ function Interior({ shadows }: { shadows: boolean }) {
 export function StoreWorld({
   doorOpen,
   showHotspots,
-  shadows,
   onOpen,
 }: {
   doorOpen: RefObject<number>;
   showHotspots: boolean;
-  shadows: boolean;
+  shadows?: boolean;
   onOpen: (slug: string) => void;
 }) {
   return (
     <group>
       <Exterior />
-      <Interior shadows={shadows} />
+      <Interior />
       <GlassDoor open={doorOpen} />
       {showHotspots
         ? storeProducts.map((product) => <Hotspot key={product.slug} product={product} onOpen={onOpen} />)

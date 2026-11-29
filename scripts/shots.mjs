@@ -191,20 +191,20 @@ async function runStore() {
   await page.screenshot({ path: `${OUT}/13-store-interior-desktop.png`, timeout: 120000 });
 
   const hotspots = await page.locator(".hotspot").count();
-  if (hotspots !== 5) problems.push(`store: expected 5 hotspots, found ${hotspots}`);
+  if (hotspots !== 4) problems.push(`store: expected 4 hotspots, found ${hotspots}`);
 
   // Collision: the counter blocks the way to the back wall (centre aisle).
   const blocked = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < -9, 25000);
   if (blocked && blocked.z < -7.4) problems.push(`store: walked through the counter (z=${blocked.z})`);
 
-  for (const name of ["Court Sneaker", "Resonance"]) {
+  for (const name of ["Court Sneaker", "Mtaani Dad Cap"]) {
     await page.locator(`.hotspot[aria-label^="${name}"]`).dispatchEvent("click");
     await page.waitForSelector(".inspect-bar", { timeout: 5000 }).catch(() => {
       problems.push(`store: ${name} did not enter inspect mode`);
     });
     await page.waitForTimeout(3500);
     await page.screenshot({ path: `${OUT}/14-store-${name.split(" ")[0].toLowerCase()}-desktop.png`, timeout: 120000 });
-    if (name === "Resonance") {
+    if (name === "Mtaani Dad Cap") {
       await page.keyboard.press("Enter");
       await page.waitForSelector(".product-panel", { timeout: 5000 }).catch(() => {
         problems.push("store: product panel did not open for Resonance");
