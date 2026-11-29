@@ -12,14 +12,15 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { allProducts, findProduct } from "@/config/catalog";
+import { allProducts, findProduct, inspectFocus } from "@/config/catalog";
 import { defaultRoom, rooms } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
 import { ARROW_CODES, createInput, MOVE_CODES } from "./input";
 import { OPEN_PRODUCT_EVENT } from "./openProduct";
-import type { Presence, ZoneRequest } from "./PlayerRig";
+import type { InspectTarget, Presence, ZoneRequest } from "./PlayerRig";
 import { ProductPanel } from "./ProductPanel";
+import { formatPrice } from "@/lib/format";
 import { ShowroomLoader } from "./ShowroomLoader";
 import type { Quality } from "./Scene";
 
@@ -47,7 +48,7 @@ const CAPTIONS = [
 
 const IDLE_PRESENCE: Presence = { phase: 0, inside: false, zone: 0, near: null };
 
-function JoystickPad({ onMove }: { onMove: (x: number, y: number) => void }) {
+function JoystickPad({ onMove, raised }: { onMove: (x: number, y: number) => void; raised: boolean }) {
   const baseRef = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const activeId = useRef<number | null>(null);
@@ -76,7 +77,7 @@ function JoystickPad({ onMove }: { onMove: (x: number, y: number) => void }) {
   return (
     <div
       ref={baseRef}
-      className="joystick"
+      className={`joystick${raised ? " joystick--raised" : ""}`}
       role="presentation"
       onPointerDown={(event) => {
         activeId.current = event.pointerId;
@@ -119,6 +120,7 @@ export function ShowroomExperience() {
   const armedRef = useRef(false);
   const presenceRef = useRef<Presence>(IDLE_PRESENCE);
   const selectedRef = useRef<string | null>(null);
+  const inspectRef = useRef<string | null>(null);
   const zoneNonce = useRef(0);
 
   const room = rooms[defaultRoom];
@@ -131,6 +133,7 @@ export function ShowroomExperience() {
   const [presence, setPresence] = useState<Presence>(IDLE_PRESENCE);
   const [interiorStarted, setInteriorStarted] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [inspectSlug, setInspectSlug] = useState<string | null>(null);
   const [zoneRequest, setZoneRequest] = useState<ZoneRequest>(null);
   const [touch, setTouch] = useState(false);
   const [degraded, setDegraded] = useState(false);
@@ -139,9 +142,19 @@ export function ShowroomExperience() {
   const selected = useMemo(() => findProduct(selectedSlug), [selectedSlug]);
   const nearProduct = useMemo(() => findProduct(presence.near), [presence.near]);
 
+  const inspected = useMemo(() => findProduct(inspectSlug), [inspectSlug]);
+  const inspectTarget: InspectTarget = useMemo(
+    () => (inspected ? { slug: inspected.slug, focus: inspectFocus(inspected) } : null),
+    [inspected],
+  );
+
   useEffect(() => {
     selectedRef.current = selectedSlug;
   }, [selectedSlug]);
+
+  useEffect(() => {
+    inspectRef.current = inspectSlug;
+  }, [inspectSlug]);
 
   const quality: Quality = useMemo(
     () => ({
@@ -221,8 +234,18 @@ export function ShowroomExperience() {
     };
 
     function onKeyDown(event: KeyboardEvent) {
+      // The product panel handles (and cancels) Escape while it is open.
+      if (event.defaultPrevented) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (isTyping(event.target) || selectedRef.current || !visibleRef.current) return;
+      if (isTyping(event.target) || selectedRef.current) return;
+
+      if (event.code === "Escape" && inspectRef.current) {
+        event.preventDefault();
+        setInspectSlug(null);
+        return;
+      }
+
+      if (!visibleRef.current) return;
 
       if (MOVE_CODES.has(event.code)) {
         // Arrow keys also scroll the page, so only claim them once the visitor
@@ -237,10 +260,16 @@ export function ShowroomExperience() {
       if (event.code === "Enter") {
         const target = event.target as HTMLElement | null;
         if (target?.closest("button, a, input, select, textarea")) return;
+        if (inspectRef.current) {
+          // Already looking at a piece: Enter opens its details.
+          event.preventDefault();
+          setSelectedSlug(inspectRef.current);
+          return;
+        }
         const slug = presenceRef.current.near;
         if (slug) {
           event.preventDefault();
-          setSelectedSlug(slug);
+          setInspectSlug(slug);
         }
       }
     }
@@ -262,6 +291,19 @@ export function ShowroomExperience() {
       window.removeEventListener("blur", onBlur);
     };
   }, [mode]);
+
+  /* ------------------------------------------------- wheel zoom (inspecting) */
+  useEffect(() => {
+    if (mode !== "3d" || !inspectSlug || selectedSlug) return;
+    const node = canvasWrapRef.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      input.current.zoom += event.deltaY;
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [mode, inspectSlug, selectedSlug]);
 
   /* ----------------------------------------------------------- drag to look */
   const dragRef = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -350,14 +392,15 @@ export function ShowroomExperience() {
                   enabled={!selectedSlug}
                   doorOpen={doorOpen}
                   zoneRequest={zoneRequest}
-                  showHotspots={presence.inside}
+                  inspect={inspectTarget}
+                  showHotspots={presence.inside && !inspectSlug}
                   interiorStarted={interiorStarted}
                   quality={quality}
                   onPresence={handlePresence}
                   onProgress={setAssetProgress}
                   onReady={() => setLoaded(true)}
                   onDegrade={() => setDegraded(true)}
-                  onOpen={(slug) => setSelectedSlug(slug)}
+                  onOpen={(slug) => setInspectSlug(slug)}
                 />
               </SceneBoundary>
             ) : null}
@@ -389,7 +432,7 @@ export function ShowroomExperience() {
                   ))}
                 </div>
 
-                {presence.phase < 2 ? (
+                {inspected ? null : presence.phase < 2 ? (
                   <div className="stage-caption" key={presence.phase}>
                     <p className="stage-caption__index">{CAPTIONS[presence.phase].index}</p>
                     <h3>{CAPTIONS[presence.phase].title}</h3>
@@ -407,28 +450,57 @@ export function ShowroomExperience() {
                   </div>
                 )}
 
-                {nearProduct && !selectedSlug ? (
+                {nearProduct && !selectedSlug && !inspected ? (
                   <div className="stage-prompt" role="status">
-                    <button type="button" onClick={() => setSelectedSlug(nearProduct.slug)}>
+                    <button type="button" onClick={() => setInspectSlug(nearProduct.slug)}>
                       <kbd>Enter</kbd>
                       <span>{nearProduct.name}</span>
-                      <small>View details</small>
+                      <small>Look closer</small>
+                    </button>
+                  </div>
+                ) : null}
+
+                {inspected ? (
+                  <div className="inspect-bar" role="group" aria-label={`Inspecting ${inspected.name}`}>
+                    <div className="inspect-bar__meta">
+                      <small>{inspected.category}</small>
+                      <strong>{inspected.name}</strong>
+                      <span>{formatPrice(inspected.price)}</span>
+                    </div>
+                    <button type="button" className="inspect-bar__primary" onClick={() => setSelectedSlug(inspected.slug)}>
+                      Details &amp; enquiry <kbd>Enter</kbd>
+                    </button>
+                    <button type="button" onClick={() => setInspectSlug(null)}>
+                      Back <kbd>Esc</kbd>
                     </button>
                   </div>
                 ) : null}
 
                 <div className="stage-hint">
-                  <span className="stage-hint__keys">
-                    <kbd>W</kbd>
-                    <kbd>A</kbd>
-                    <kbd>S</kbd>
-                    <kbd>D</kbd> / arrows move<span aria-hidden="true">·</span>Shift run
-                    <span aria-hidden="true">·</span>drag to look
+                  {inspected ? (
+                    <span className="stage-hint__keys">
+                      <kbd>W</kbd>
+                      <kbd>S</kbd> closer / further<span aria-hidden="true">·</span>
+                      <kbd>A</kbd>
+                      <kbd>D</kbd> orbit<span aria-hidden="true">·</span>
+                      <kbd>R</kbd>
+                      <kbd>F</kbd> height<span aria-hidden="true">·</span>scroll to zoom
+                    </span>
+                  ) : (
+                    <span className="stage-hint__keys">
+                      <kbd>W</kbd>
+                      <kbd>A</kbd>
+                      <kbd>S</kbd>
+                      <kbd>D</kbd> / arrows move<span aria-hidden="true">·</span>Shift run
+                      <span aria-hidden="true">·</span>drag to look
+                    </span>
+                  )}
+                  <span className="stage-hint__touch">
+                    {inspected ? "Joystick to orbit and zoom · drag to look around" : "Joystick to walk · drag to look"}
                   </span>
-                  <span className="stage-hint__touch">Joystick to walk · drag to look</span>
                 </div>
 
-                {presence.inside ? (
+                {presence.inside && !inspected ? (
                   <div className="zone-nav" role="group" aria-label="Jump to a part of the showroom">
                     {room.zones.map((z, index) => (
                       <button
@@ -443,7 +515,7 @@ export function ShowroomExperience() {
                   </div>
                 ) : null}
 
-                {touch ? <JoystickPad onMove={handleJoystick} /> : null}
+                {touch ? <JoystickPad onMove={handleJoystick} raised={Boolean(inspected)} /> : null}
 
                 <p className="sr-only" aria-live="polite">
                   {presence.inside

@@ -9,7 +9,7 @@ import { GlassDoor } from "./Door";
 import { Exterior } from "./Exterior";
 import { Interior } from "./Interior";
 import type { InputState } from "./input";
-import { PlayerRig, type Presence, type ZoneRequest } from "./PlayerRig";
+import { PlayerRig, type InspectTarget, type Presence, type ZoneRequest } from "./PlayerRig";
 import { Products } from "./Products";
 
 export type Quality = {
@@ -25,6 +25,7 @@ type SceneProps = {
   enabled: boolean;
   doorOpen: RefObject<number>;
   zoneRequest: ZoneRequest;
+  inspect: InspectTarget;
   showHotspots: boolean;
   interiorStarted: boolean;
   quality: Quality;
@@ -116,6 +117,7 @@ export function Scene({
   enabled,
   doorOpen,
   zoneRequest,
+  inspect,
   showHotspots,
   interiorStarted,
   quality,
@@ -198,6 +200,7 @@ export function Scene({
         enabled={enabled}
         doorOpen={doorOpen}
         zoneRequest={zoneRequest}
+        inspect={inspect}
         onPresence={onPresence}
       />
       <PerformanceGuard enabled={quality.shadows} onDegrade={onDegrade} />

@@ -94,17 +94,43 @@ async function runDesktop() {
     // Hotspots are 3D-projected; the first one may sit outside the viewport at
     // this exact framing, so dispatch the click instead of pointer-clicking.
     await first.dispatchEvent("click");
+    // A hotspot glides the camera onto the piece (inspect mode).
+    await page.waitForSelector(".inspect-bar", { timeout: 5000 }).catch(() => {
+      problems.push("desktop: hotspot did not enter inspect mode");
+    });
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `${OUT}/06-inspect-desktop.png`, timeout: 120000 });
+
+    // Orbit with D, zoom with W, then open the details with Enter.
+    const before = await page.screenshot({ timeout: 120000 });
+    await page.keyboard.down("KeyD");
+    await page.waitForTimeout(1500);
+    await page.keyboard.up("KeyD");
+    await page.keyboard.down("KeyW");
+    await page.waitForTimeout(1500);
+    await page.keyboard.up("KeyW");
+    const after = await page.screenshot({ path: `${OUT}/07-inspect-orbit-desktop.png`, timeout: 120000 });
+    if (before.equals(after)) problems.push("desktop: A/D/W did not move the inspect camera");
+
+    await page.keyboard.press("Enter");
     await page.waitForSelector(".product-panel", { timeout: 5000 }).catch(() => {
-      problems.push("desktop: product panel did not open");
+      problems.push("desktop: Enter did not open the product panel");
     });
     await settle(page, 700);
     const panelFocus = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
     if (panelFocus !== "Close details") problems.push("desktop: focus did not move into the panel");
-    await page.screenshot({ path: `${OUT}/06-panel-desktop.png`, timeout: 120000 });
+    await page.screenshot({ path: `${OUT}/08-panel-desktop.png`, timeout: 120000 });
+
+    // First Escape closes the panel and keeps the piece in view, the second leaves inspect.
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(400);
-    const panelClosed = (await page.locator(".product-panel").count()) === 0;
-    if (!panelClosed) problems.push("desktop: Escape did not close the panel");
+    await page.waitForTimeout(500);
+    if ((await page.locator(".product-panel").count()) !== 0) problems.push("desktop: Escape did not close the panel");
+    if ((await page.locator(".inspect-bar").count()) === 0) problems.push("desktop: panel Escape also left inspect mode");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(3500);
+    if ((await page.locator(".inspect-bar").count()) !== 0) problems.push("desktop: second Escape did not leave inspect mode");
+    const back = await player(page);
+    if (!back || back.z > -0.5) problems.push("desktop: player was not returned inside the room after inspecting");
   }
 
   // Zone buttons glide the player to a viewpoint.
@@ -147,10 +173,10 @@ async function runMobile() {
   await page.goto(`${BASE}/?view=3d&debug=1`, { waitUntil: "networkidle" });
   await hideLoader(page);
   await settle(page, 700);
-  await page.screenshot({ path: `${OUT}/07-hero-mobile.png`, timeout: 120000 });
+  await page.screenshot({ path: `${OUT}/09-hero-mobile.png`, timeout: 120000 });
 
   await focusExperience(page);
-  await page.screenshot({ path: `${OUT}/08-exterior-mobile.png`, timeout: 120000 });
+  await page.screenshot({ path: `${OUT}/10-exterior-mobile.png`, timeout: 120000 });
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

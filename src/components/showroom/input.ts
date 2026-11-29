@@ -10,10 +10,12 @@ export type InputState = {
   /** Pointer-drag deltas in px, consumed by the camera every frame. */
   lookX: number;
   lookY: number;
+  /** Wheel / pinch zoom accumulated since the last frame (inspect mode). */
+  zoom: number;
 };
 
 export function createInput(): InputState {
-  return { keys: new Set(), joy: { x: 0, y: 0 }, lookX: 0, lookY: 0 };
+  return { keys: new Set(), joy: { x: 0, y: 0 }, lookX: 0, lookY: 0, zoom: 0 };
 }
 
 /** Keys that drive the camera. Anything else is left to the browser. */

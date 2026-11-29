@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { RoomConfig } from "@/config/rooms";
 import { allProducts } from "@/config/catalog";
@@ -19,6 +20,9 @@ export type Presence = {
 
 export type ZoneRequest = { index: number; nonce: number } | null;
 
+/** What the camera should orbit while a piece is being inspected. */
+export type InspectTarget = { slug: string; focus: [number, number, number] } | null;
+
 type Pose = { x: number; z: number; y: number; yaw: number; pitch: number };
 
 type Glide = { start: number; duration: number; from: Pose; to: Pose };
@@ -30,6 +34,20 @@ const TURN_RATE = 1.7;
 const DRAG_YAW = 0.0042;
 const DRAG_PITCH = 0.0032;
 const MAX_PITCH = 0.62;
+
+const ORBIT_RATE = 1.5; // rad/s
+const ZOOM_RATE = 1.3; // m/s
+const HEIGHT_RATE = 0.7; // m/s
+const MIN_DIST = 0.75;
+const MAX_DIST = 3.4;
+const MIN_H = -0.15;
+const MAX_H = 1.1;
+
+const sCamPos = new THREE.Vector3();
+const sCamTarget = new THREE.Vector3();
+const sDir = new THREE.Vector3();
+const sWalkPos = new THREE.Vector3();
+const sWalkTarget = new THREE.Vector3();
 
 const inRect = (r: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) =>
   x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
@@ -73,6 +91,7 @@ export function PlayerRig({
   enabled,
   doorOpen,
   zoneRequest,
+  inspect,
   onPresence,
 }: {
   room: RoomConfig;
@@ -81,6 +100,7 @@ export function PlayerRig({
   enabled: boolean;
   doorOpen: RefObject<number>;
   zoneRequest: ZoneRequest;
+  inspect: InspectTarget;
   onPresence: (presence: Presence) => void;
 }) {
   const { camera } = useThree();
@@ -96,6 +116,19 @@ export function PlayerRig({
     eye: room.eye,
   });
   const glide = useRef<Glide | null>(null);
+  const ins = useRef({
+    mode: "walk" as "walk" | "toInspect" | "inspect" | "toWalk",
+    slug: null as string | null,
+    focus: new THREE.Vector3(),
+    theta: 0,
+    d: 1.8,
+    dEff: 1.8,
+    h: 0.3,
+    start: 0,
+    duration: 900,
+    fromPos: new THREE.Vector3(),
+    fromTarget: new THREE.Vector3(),
+  });
   const lastPresence = useRef<Presence | null>(null);
   const handledNonce = useRef<number | null>(null);
   const lockedZone = useRef<{ index: number; x: number; z: number; yaw: number } | null>(null);
@@ -118,6 +151,8 @@ export function PlayerRig({
     p.vx = 0;
     p.vz = 0;
     glide.current = null;
+    ins.current.mode = "walk";
+    ins.current.slug = null;
     doorOpen.current = 0;
     lastPresence.current = null;
   }, [room, doorOpen]);
@@ -157,6 +192,94 @@ export function PlayerRig({
       }
     }
 
+    /* ------------------------------------------------- inspect transitions */
+    const st = ins.current;
+    const wantSlug = inspect?.slug ?? null;
+    if (wantSlug !== st.slug) {
+      st.slug = wantSlug;
+      st.fromPos.copy(camera.position);
+      camera.getWorldDirection(sDir);
+      st.fromTarget.copy(camera.position).addScaledVector(sDir, 3);
+      st.start = performance.now();
+      st.duration = reducedMotion.current ? 1 : 900;
+      if (wantSlug && inspect) {
+        st.focus.set(inspect.focus[0], inspect.focus[1], inspect.focus[2]);
+        const dx = p.x - st.focus.x;
+        const dz = p.z - st.focus.z;
+        st.theta = Math.atan2(dx, dz);
+        st.d = clamp(Math.hypot(dx, dz), 1.3, 2.4);
+        st.dEff = st.d;
+        st.h = 0.3;
+        st.mode = "toInspect";
+        glide.current = null;
+        p.vx = 0;
+        p.vz = 0;
+      } else if (st.mode !== "walk") {
+        st.mode = "toWalk";
+      }
+    }
+
+    const inspectActive = st.mode !== "walk";
+    if (inspectActive) {
+      if (st.mode === "inspect" && ctrl) {
+        const orbit = axis(inp.keys, ["KeyD", "ArrowRight"], ["KeyA", "ArrowLeft"]) + inp.joy.x;
+        const zoom = axis(inp.keys, ["KeyS", "ArrowDown"], ["KeyW", "ArrowUp"]) + inp.joy.y;
+        const lift = axis(inp.keys, ["KeyR"], ["KeyF"]);
+        st.theta += orbit * ORBIT_RATE * dt - inp.lookX * 0.006;
+        st.d = clamp(st.d + zoom * ZOOM_RATE * dt + inp.zoom * 0.0022, MIN_DIST, MAX_DIST);
+        st.h = clamp(st.h + lift * HEIGHT_RATE * dt + inp.lookY * 0.004, MIN_H, MAX_H);
+      }
+      if (inp) {
+        inp.lookX = 0;
+        inp.lookY = 0;
+        inp.zoom = 0;
+      }
+
+      // Pull the camera in when the orbit would otherwise leave the room.
+      let fit = st.d;
+      while (fit > MIN_DIST) {
+        const cx = st.focus.x + Math.sin(st.theta) * fit;
+        const cz = st.focus.z + Math.cos(st.theta) * fit;
+        if (room.walk.some((r) => inRect(r, cx, cz))) break;
+        fit -= 0.1;
+      }
+      st.dEff += (fit - st.dEff) * (1 - Math.exp(-9 * dt));
+      sCamPos.set(
+        st.focus.x + Math.sin(st.theta) * st.dEff,
+        st.focus.y + st.h,
+        st.focus.z + Math.cos(st.theta) * st.dEff,
+      );
+
+      if (st.mode === "toInspect" || st.mode === "toWalk") {
+        const t = clamp((performance.now() - st.start) / st.duration, 0, 1);
+        const e = smooth(t);
+        if (st.mode === "toInspect") {
+          sWalkPos.copy(sCamPos);
+          sWalkTarget.copy(st.focus);
+        } else {
+          sWalkPos.set(p.x, p.eye, p.z);
+          sWalkTarget
+            .set(
+              -Math.sin(p.yaw) * Math.cos(p.pitch),
+              Math.sin(p.pitch),
+              -Math.cos(p.yaw) * Math.cos(p.pitch),
+            )
+            .multiplyScalar(3)
+            .add(sWalkPos);
+        }
+        sCamPos.lerpVectors(st.fromPos, sWalkPos, e);
+        sCamTarget.lerpVectors(st.fromTarget, sWalkTarget, e);
+        if (t >= 1) st.mode = st.mode === "toInspect" ? "inspect" : "walk";
+      } else {
+        sCamTarget.copy(st.focus);
+      }
+      camera.position.copy(sCamPos);
+      camera.lookAt(sCamTarget);
+    }
+
+    // The walking controller only runs when no inspect move is in progress.
+    walk: {
+      if (inspectActive && st.mode !== "walk") break walk;
     let eye = p.eye;
 
     if (glide.current) {
@@ -226,6 +349,7 @@ export function PlayerRig({
 
     camera.position.set(p.x, eye, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");
+    }
 
     /* ------------------------------------------------------- proximity door */
     const inside = p.z < room.insideZ;

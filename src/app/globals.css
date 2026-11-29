@@ -533,7 +533,9 @@ ol {
 
 .experience__sticky {
   position: relative;
-  height: 100svh;
+  /* The fixed header is 74px and anchors land 12px below it, so the stage
+     fits exactly into what is left of the viewport. */
+  height: calc(100svh - var(--header-h) - 12px);
   min-height: 560px;
   overflow: hidden;
   background: #191815;
@@ -596,7 +598,7 @@ ol {
   inset: 0;
   z-index: 4;
   pointer-events: none;
-  padding: calc(var(--header-h) + 10px) var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
+  padding: 14px var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }
@@ -1095,6 +1097,112 @@ ol {
   color: #d8b48d;
 }
 
+.inspect-bar {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(24, 23, 20, 0.62);
+  border: 1px solid rgba(246, 239, 228, 0.18);
+  backdrop-filter: blur(14px);
+  max-width: calc(100vw - var(--gutter) * 2);
+  animation: caption-in 0.4s var(--ease);
+}
+
+.inspect-bar__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  margin-right: 0.8rem;
+  min-width: 0;
+}
+
+.inspect-bar__meta small {
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d8b48d;
+}
+
+.inspect-bar__meta strong {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: #f6efe4;
+  white-space: nowrap;
+}
+
+.inspect-bar__meta span {
+  font-size: 0.68rem;
+  color: rgba(246, 239, 228, 0.66);
+}
+
+.inspect-bar button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(246, 239, 228, 0.86);
+  background: rgba(246, 239, 228, 0.08);
+}
+
+.inspect-bar button:hover,
+.inspect-bar button:focus-visible {
+  background: rgba(246, 239, 228, 0.18);
+}
+
+.inspect-bar button.inspect-bar__primary {
+  background: #f6efe4;
+  color: #23211d;
+}
+
+.inspect-bar button.inspect-bar__primary:hover,
+.inspect-bar button.inspect-bar__primary:focus-visible {
+  background: #fff;
+}
+
+.inspect-bar kbd {
+  font: inherit;
+  font-size: 0.54rem;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  opacity: 0.6;
+}
+
+@media (max-width: 700px) {
+  .inspect-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 22px;
+    padding: 0.6rem;
+    bottom: calc(max(1.1rem, env(safe-area-inset-bottom)));
+    width: calc(100vw - var(--gutter) * 2);
+  }
+  .inspect-bar__meta {
+    flex-basis: 100%;
+    margin: 0 0 0.3rem 0.4rem;
+  }
+  .inspect-bar kbd {
+    display: none;
+  }
+}
+
 .joystick {
   position: absolute;
   left: max(1.4rem, env(safe-area-inset-left));
@@ -1108,6 +1216,10 @@ ol {
   touch-action: none;
   display: grid;
   place-items: center;
+}
+
+.joystick--raised {
+  bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 8.4rem);
 }
 
 .joystick__knob {
