@@ -20,6 +20,7 @@ export function GltfProp({
   fit = "height",
   scale = 1,
   tint,
+  hide,
 }: {
   src: string;
   /** Target size, measured on the axis picked by `fit`. */
@@ -31,12 +32,22 @@ export function GltfProp({
   scale?: number;
   /** Multiplied into each material colour — a cheap way to match a palette. */
   tint?: string;
+  /** Mesh-name fragments to strip from the model (e.g. a baked-in pot). */
+  hide?: string[];
 }) {
   const { scene } = useGLTF(src, false, true);
 
   const model = useMemo(() => {
     const clone = scene.clone(true);
     const created: THREE.MeshStandardMaterial[] = [];
+
+    if (hide?.length) {
+      const doomed: THREE.Object3D[] = [];
+      clone.traverse((child) => {
+        if (hide.some((h) => child.name.includes(h))) doomed.push(child);
+      });
+      for (const child of doomed) child.parent?.remove(child);
+    }
 
     clone.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
@@ -82,7 +93,7 @@ export function GltfProp({
     const measure = fit === "width" ? size.x : fit === "max" ? Math.max(size.x, size.y, size.z) : size.y;
     const factor = measure > 0 ? height / measure : 1;
     return { clone, factor, center, minY: box.min.y, created };
-  }, [scene, height, fit, tint]);
+  }, [scene, height, fit, tint, hide]);
 
   useEffect(() => {
     const materials = model.created;

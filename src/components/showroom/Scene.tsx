@@ -62,9 +62,31 @@ function ProgressReporter({
 }
 
 function FirstFrame({ onReady }: { onReady: () => void }) {
+  const { gl, scene, camera } = useThree();
   const done = useRef(false);
+  const warmed = useRef(false);
+
+  // Compile every shader up front so the first walk-through does not stall.
+  useEffect(() => {
+    let alive = true;
+    const finish = () => {
+      if (alive) warmed.current = true;
+    };
+    const renderer = gl as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(finish, finish);
+    else {
+      renderer.compile(scene, camera);
+      finish();
+    }
+    const failsafe = window.setTimeout(finish, 2500);
+    return () => {
+      alive = false;
+      window.clearTimeout(failsafe);
+    };
+  }, [gl, scene, camera]);
+
   useFrame(() => {
-    if (done.current) return;
+    if (done.current || !warmed.current) return;
     done.current = true;
     onReady();
   });

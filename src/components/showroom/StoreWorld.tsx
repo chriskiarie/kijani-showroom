@@ -340,9 +340,54 @@ function useGarmentGeometry({ src, width, height, turn, planarUv }: GarmentSpec)
   return geometry;
 }
 
+function drawDenim(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#d4d4d4";
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = "rgba(90,90,90,0.5)";
+  ctx.lineWidth = 2;
+  for (let i = -128; i < 256; i += 6) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + 128, 128);
+    ctx.stroke();
+  }
+}
+
+/** Trousers hanging by the waistband: two draped, softly creased legs. */
+function useTrousersGeometry() {
+  const geometry = useMemo(() => {
+    const parts: THREE.BufferGeometry[] = [];
+    for (const side of [-1, 1]) {
+      const leg = new THREE.CylinderGeometry(0.075, 0.058, 0.72, 16, 14);
+      const pos = leg.getAttribute("position");
+      for (let i = 0; i < pos.count; i += 1) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const a = Math.atan2(z, x);
+        const fold = 1 + Math.sin(a * 3 + y * 7) * 0.07 + Math.sin(a * 5 - y * 3) * 0.035;
+        pos.setXYZ(i, x * fold * 1.15, y, z * fold * 0.8);
+      }
+      leg.computeVertexNormals();
+      leg.rotateZ(side * 0.04);
+      leg.translate(side * 0.065, -0.42, 0);
+      parts.push(leg);
+    }
+    const band = new THREE.BoxGeometry(0.27, 0.05, 0.1);
+    band.translate(0, -0.03, 0);
+    parts.push(band);
+    const merged = mergeGeometries(parts, false);
+    parts.forEach((part) => part.dispose());
+    return merged;
+  }, []);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  return geometry;
+}
+
 type Slot = { x: number; z: number; yaw: number; scale: number; color: THREE.Color; kind: number };
 
-const KIND_COUNT = 6; // 0-3 printed tees, 4 plain tee, 5 jacket
+const KIND_COUNT = 7; // 0-3 printed tees, 4 plain tee, 5 jacket, 6 trousers
+const JEAN_COLORS = ["#2d3f5e", "#1f1f21", "#8c9aab", "#b3a384", "#3a4a66"];
 
 /**
  * Every hanging garment in the shop. All pieces of one design share a single
@@ -351,6 +396,8 @@ const KIND_COUNT = 6; // 0-3 printed tees, 4 plain tee, 5 jacket
 function Garments({ rails }: { rails: { x: number; z0: number; z1: number; flip: number }[] }) {
   const tee = useGarmentGeometry({ src: "/models/store/tee-nour.glb", width: 0.5, height: 0.62, turn: 0, planarUv: true });
   const jacket = useGarmentGeometry({ src: "/models/store/jacket.glb", width: 0.6, height: 0.5, turn: Math.PI / 2, planarUv: false });
+  const trousers = useTrousersGeometry();
+  const denim = useCanvasTexture(drawDenim, 128, 128);
   const prints = [
     useCanvasTexture(drawPrint0, 256, 256),
     useCanvasTexture(drawPrint1, 256, 256),
@@ -364,13 +411,16 @@ function Garments({ rails }: { rails: { x: number; z0: number; z1: number; flip:
       const count = Math.floor(Math.abs(rail.z1 - rail.z0) / 0.2);
       for (let i = 0; i < count; i += 1) {
         const left = rail.flip < 0;
-        const kind = (i * 7 + (left ? 0 : 3)) % 11 < (left ? 4 : 2) ? 5 : (i * 5 + (left ? 1 : 2)) % 5;
+        const base = (i * 7 + (left ? 0 : 3)) % 11 < (left ? 4 : 2) ? 5 : (i * 5 + (left ? 1 : 2)) % 5;
+        const kind = (i * 3 + (left ? 1 : 0)) % 7 === 2 ? 6 : base;
         out[kind].push({
           x: rail.x,
           z: rail.z0 - 0.12 - i * 0.2,
           yaw: (i % 2 ? 0.95 : -0.85) + Math.sin(i * 1.7) * 0.12,
           scale: 0.94 + (i % 4) * 0.035,
-          color: new THREE.Color(GARMENT_COLORS[(i * 5 + (left ? 2 : 0)) % GARMENT_COLORS.length]),
+          color: new THREE.Color(
+            kind === 6 ? JEAN_COLORS[i % JEAN_COLORS.length] : GARMENT_COLORS[(i * 5 + (left ? 2 : 0)) % GARMENT_COLORS.length],
+          ),
           kind,
         });
       }
@@ -420,13 +470,13 @@ function Garments({ rails }: { rails: { x: number; z0: number; z1: number; flip:
             ref={(mesh) => {
               refs.current[kind] = mesh;
             }}
-            args={[kind === 5 ? jacket : tee, undefined, slots.length]}
+            args={[kind === 5 ? jacket : kind === 6 ? trousers : tee, undefined, slots.length]}
             frustumCulled={false}
           >
             <meshStandardMaterial
               color="#ffffff"
-              map={kind < 4 ? prints[kind] : null}
-              roughness={kind === 5 ? 0.6 : 0.95}
+              map={kind < 4 ? prints[kind] : kind === 6 ? denim : null}
+              roughness={kind === 5 ? 0.6 : kind === 6 ? 0.85 : 0.95}
               side={THREE.DoubleSide}
             />
           </instancedMesh>
@@ -456,13 +506,13 @@ function RailFrame({ x, z0, z1 }: { x: number; z0: number; z1: number }) {
           <Box p={[x, 0.02, z]} s={[0.7, 0.04, 0.08]} color="#161412" metal={0.6} rough={0.45} cast={false} />
         </group>
       ))}
-      <Box p={[x, 0.3, midZ]} s={[0.6, 0.03, railLen]} color="#a3743f" rough={0.6} cast={false} />
+      <Box p={[x, 0.3, midZ]} s={[0.6, 0.03, railLen]} color="#3b2a1e" rough={0.6} cast={false} />
       {Array.from({ length: Math.floor(railLen / 0.55) }).map((_, i) => (
         <Box
           key={i}
           p={[x + (i % 2 ? 0.05 : -0.05), 0.4, z0 + 0.1 - i * 0.55]}
           s={[0.38, 0.16, 0.34]}
-          color={["#1d1b1a", "#c8502e", "#e8dfcf", "#2e5d4b"][i % 4]}
+          color={["#2b2a28", "#e9dfca", "#46433f", "#d9ccb0"][i % 4]}
           rough={0.85}
           cast={false}
         />
@@ -613,20 +663,78 @@ function Pendants({ positions }: { positions: V3[] }) {
   );
 }
 
+const NO_POT = ["base_low"];
+
+/** Foliage in a matte white planter (the glTF's own terracotta pot is stripped). */
+function PlantInPlanter({
+  src,
+  height,
+  position,
+  rotationY = 0,
+  planter = 0.4,
+  radius = 0.26,
+  hide,
+  stand = false,
+}: {
+  src: string;
+  height: number;
+  position: V3;
+  rotationY?: number;
+  planter?: number;
+  radius?: number;
+  hide?: string[];
+  stand?: boolean;
+}) {
+  const lift = stand ? 0.28 : 0;
+  const [x, y, z] = position;
+  return (
+    <group>
+      {stand ? (
+        <group position={[x, y, z]}>
+          {[0, 1, 2].map((i) => (
+            <mesh
+              key={i}
+              position={[Math.cos((i / 3) * Math.PI * 2) * radius * 0.55, 0.14, Math.sin((i / 3) * Math.PI * 2) * radius * 0.55]}
+              rotation={[Math.sin((i / 3) * Math.PI * 2) * 0.12, 0, -Math.cos((i / 3) * Math.PI * 2) * 0.12]}
+            >
+              <cylinderGeometry args={[0.012, 0.012, 0.3, 6]} />
+              <meshStandardMaterial color="#111" metalness={0.6} roughness={0.4} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[radius * 0.92, 0.012, 6, 30]} />
+            <meshStandardMaterial color="#111" metalness={0.6} roughness={0.4} />
+          </mesh>
+        </group>
+      ) : null}
+      <mesh position={[x, y + lift + planter / 2, z]} castShadow receiveShadow>
+        <cylinderGeometry args={[radius, radius * 0.78, planter, 32]} />
+        <meshStandardMaterial color="#f1eee8" roughness={0.55} />
+      </mesh>
+      <mesh position={[x, y + lift + planter - 0.012, z]}>
+        <cylinderGeometry args={[radius * 0.94, radius * 0.94, 0.02, 28]} />
+        <meshStandardMaterial color="#2a2118" roughness={1} />
+      </mesh>
+      <Suspense fallback={null}>
+        <GltfProp
+          src={src}
+          height={height}
+          position={[x, y + lift + planter - 0.02, z]}
+          rotationY={rotationY}
+          hide={hide}
+        />
+      </Suspense>
+    </group>
+  );
+}
+
 /** The right-hand corner: a stand of plants where the sculpture used to be. */
 function PlantCorner() {
   return (
     <group>
-      {[
-        { src: "/models/store/potted_plant_01.glb", h: 1.25, p: [2.2, 0.08, -5.0] as V3, r: 0.4 },
-        { src: "/models/calathea_orbifolia_01.glb", h: 1.45, p: [3.05, 0.08, -5.75] as V3, r: 1.1 },
-        { src: "/models/store/potted_plant_01.glb", h: 0.8, p: [2.9, 0.08, -4.75] as V3, r: 2.2 },
-        { src: "/models/ceramic_pot.glb", h: 0.5, p: [1.95, 0.08, -5.95] as V3, r: 0.3 },
-      ].map(({ src, h, p, r }) => (
-        <Suspense key={`${src}-${p[0]}-${p[2]}`} fallback={null}>
-          <GltfProp src={src} height={h} position={p} rotationY={r} />
-        </Suspense>
-      ))}
+      <PlantInPlanter src="/models/calathea_orbifolia_01.glb" height={1.15} position={[3.05, 0.0, -5.75]} rotationY={1.1} planter={0.44} radius={0.3} stand />
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={1.05} position={[2.15, 0, -5.0]} rotationY={0.4} planter={0.36} radius={0.22} hide={NO_POT} />
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={0.72} position={[2.85, 0, -4.7]} rotationY={2.2} planter={0.3} radius={0.19} hide={NO_POT} />
     </group>
   );
 }
@@ -688,6 +796,15 @@ function drawBoucle(ctx: CanvasRenderingContext2D) {
   }
 }
 
+function drawContact(ctx: CanvasRenderingContext2D) {
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
+  g.addColorStop(0, "rgba(0,0,0,0.55)");
+  g.addColorStop(0.55, "rgba(0,0,0,0.22)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+}
+
 function drawWeave(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#f4f1ea";
   ctx.fillRect(0, 0, 128, 128);
@@ -712,13 +829,40 @@ function drawMarble(ctx: CanvasRenderingContext2D) {
   }
 }
 
+/** Draws the wordmark again once the web font has arrived. */
+function useWordmarkTexture() {
+  const texture = useCanvasTexture(drawWordmark, 1536, 384);
+  useEffect(() => {
+    if (!texture || typeof FontFace === "undefined") return;
+    let alive = true;
+    const face = new FontFace("Mtaani Script", "url(/fonts/playfair-display-latin-400-italic.woff2)", { style: "italic" });
+    face
+      .load()
+      .then((loaded) => {
+        document.fonts.add(loaded);
+        const canvas = texture.image as HTMLCanvasElement;
+        const ctx = canvas.getContext("2d");
+        if (!alive || !ctx) return;
+        drawWordmark(ctx);
+        texture.needsUpdate = true;
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [texture]);
+  return texture;
+}
+
 /** Wordmark: black matte script letters on the cream facade. */
+const WORDMARK_FONT = "'Mtaani Script', 'Palatino Linotype', Palatino, Georgia, serif";
+
 function drawWordmark(ctx: CanvasRenderingContext2D) {
   ctx.clearRect(0, 0, 1536, 384);
   ctx.fillStyle = "#14110e";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  ctx.font = "italic 400 230px 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif";
+  ctx.font = `italic 400 250px ${WORDMARK_FONT}`;
   ctx.save();
   ctx.translate(768, 150);
   ctx.transform(1, 0, -0.12, 1, 0, 0);
@@ -802,34 +946,7 @@ function LoungeNook() {
   const boucle = useCanvasTexture(drawBoucle, 256, 256);
   const marble = useCanvasTexture(drawMarble, 256, 256);
   const halo = useCanvasTexture(drawHalo, 128, 128);
-  const chair = useMemo(() => {
-    const g = new THREE.SphereGeometry(1, 48, 32);
-    const pos = g.getAttribute("position");
-    for (let i = 0; i < pos.count; i += 1) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      let px = x * 0.64;
-      let py = y * 0.4 + 0.4;
-      const pz = z * 0.56;
-      if (y < -0.15) py = Math.max(py, 0.06 + (y + 1) * 0.05);
-      // seat dent
-      if (y > 0) {
-        const dent = Math.exp(-((px * px) / 0.2 + ((pz - 0.12) * (pz - 0.12)) / 0.12));
-        py -= 0.075 * dent * Math.min(1, y * 2.2);
-      }
-      // raised back and arms
-      if (pz < -0.12 && y > 0) py += 0.2 * (-pz - 0.12);
-      if (Math.abs(px) > 0.36 && y > 0) py += 0.06 * (Math.abs(px) - 0.36) * 4;
-      py += Math.sin(px * 19) * Math.sin(pz * 15) * 0.012;
-      px += Math.sin(py * 21 + pz * 7) * 0.006;
-      pos.setXYZ(i, px, py, pz);
-    }
-    g.computeVertexNormals();
-    return g;
-  }, []);
-  useEffect(() => () => chair.dispose(), [chair]);
-
+  const contact = useCanvasTexture(drawContact, 128, 128);
   const bump = useMemo(() => {
     if (!boucle) return null;
     const t = boucle.clone();
@@ -842,10 +959,25 @@ function LoungeNook() {
 
   return (
     <group position={[3.35, 0, -9.35]}>
+      {/* soft contact shadow so the chair sits on the floor */}
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+        <planeGeometry args={[2.0, 1.8]} />
+        <meshBasicMaterial map={contact ?? null} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
       <group rotation={[0, -0.75, 0]}>
-        <mesh geometry={chair} castShadow receiveShadow>
-          <meshStandardMaterial color="#efebe3" map={bump} bumpMap={bump} bumpScale={2.2} roughness={1} />
-        </mesh>
+        {[
+          // base, seat cushion, back, arms
+          { p: [0, 0.2, 0], s: [0.64, 0.2, 0.56] },
+          { p: [0, 0.34, 0.06], s: [0.5, 0.15, 0.42] },
+          { p: [0, 0.5, -0.34], s: [0.62, 0.36, 0.22] },
+          { p: [-0.5, 0.36, -0.06], s: [0.17, 0.2, 0.44] },
+          { p: [0.5, 0.36, -0.06], s: [0.17, 0.2, 0.44] },
+        ].map((v, i) => (
+          <mesh key={i} position={v.p as V3} scale={v.s as V3} castShadow receiveShadow>
+            <sphereGeometry args={[1, 40, 28]} />
+            <meshStandardMaterial color="#efebe3" map={bump} bumpMap={bump} bumpScale={2.4} roughness={1} />
+          </mesh>
+        ))}
       </group>
 
       {/* dome floor lamp */}
@@ -1069,7 +1201,7 @@ function RopeBollards() {
 /* ----------------------------------------------------------------- the shop */
 
 function Exterior() {
-  const wordmark = useCanvasTexture(drawWordmark, 1536, 384);
+  const wordmark = useWordmarkTexture();
   const CREAM_WALL = "#e9e2d4";
   const PANEL = "#f1ebde";
 
@@ -1199,9 +1331,9 @@ function Interior() {
         <meshStandardMaterial map={floorMap} color="#d8d5ce" roughness={0.42} metalness={0.05} envMapIntensity={0.9} />
       </mesh>
       <Box p={[0, 3.5, -5.5]} s={[9.4, 0.12, 11]} color="#151413" rough={0.95} />
-      <Box p={[-4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#e6e0d3" rough={0.95} />
-      <Box p={[4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#e6e0d3" rough={0.95} />
-      <Box p={[0, 1.75, -11]} s={[9.4, 3.5, 0.12]} color="#e9e4d8" rough={0.95} />
+      <Box p={[-4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#26231f" rough={0.9} />
+      <Box p={[4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#26231f" rough={0.9} />
+      <Box p={[0, 1.75, -11]} s={[9.4, 3.5, 0.12]} color="#12403b" rough={0.85} />
       <Box p={[0, 0.07, -10.92]} s={[9.2, 0.14, 0.02]} color="#2a2723" rough={0.6} cast={false} />
 
       {/* exposed steel trusses, conduit and a dome camera */}
@@ -1358,18 +1490,7 @@ function Interior() {
           rotationY={0.48}
         />
       </Suspense>
-      {[
-        { p: [4.22, 0, -0.5] as V3, r: -0.5 },
-      ].map(({ p, r }) => (
-        <Suspense key={`${p[0]}-${p[2]}`} fallback={null}>
-          <GltfProp
-            src="/models/store/potted_plant_01.glb"
-            height={1.06}
-            position={p}
-            rotationY={r}
-          />
-        </Suspense>
-      ))}
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={1.0} position={[4.22, 0, -0.5]} rotationY={-0.5} planter={0.4} radius={0.24} hide={NO_POT} />
 
       {/* lighting: nine wide spots + one fill. The pendants are visual only. */}
       <Spot position={[-2.6, 3.3, -3.4]} target={[-3.85, 1.0, -4.6]} intensity={46} angle={0.95} distance={12} />

@@ -99,3 +99,6 @@ the inbox configured via Web3Forms.
 
 ## Demo wall art (placeholder)
 The store's back-wall prints in `public/posters/` (four album covers and the heart/Africa print) were supplied by the site owner for demo purposes only. The album covers are copyrighted by their owners and must be replaced with client-supplied artwork before public launch.
+
+## Fonts
+The Mtaani storefront wordmark uses Playfair Display Italic (SIL Open Font License 1.1), via the `@fontsource/playfair-display` package.

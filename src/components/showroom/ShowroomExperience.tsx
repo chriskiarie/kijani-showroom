@@ -180,11 +180,11 @@ export function ShowroomExperience() {
   const quality: Quality = useMemo(
     () => ({
       shadows: !degraded,
-      maxDpr: degraded ? 1 : 2,
+      maxDpr: degraded ? 1 : roomId === "store" ? 1.5 : 2,
       antialias: true,
       shadowMap: degraded ? 1024 : 2048,
     }),
-    [degraded],
+    [degraded, roomId],
   );
 
   /* ---------------------------------------------------------- capability */
