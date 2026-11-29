@@ -121,12 +121,11 @@ const store: RoomConfig = {
     { x0: -2.45, x1: -1.45, z0: -4.65, z1: -3.65 },
     // suitcase stack by the hook rail
     { x0: -4.45, x1: -3.55, z0: -1.75, z1: -0.6 },
-    // plants
+    // plant by the door
     { x0: 3.8, x1: 4.5, z0: -0.95, z1: -0.05 },
-    { x0: 3.35, x1: 4.2, z0: -10.15, z1: -9.3 },
-    // speakers behind the counter
-    { x0: -4.35, x1: -3.45, z0: -10.85, z1: -10.0 },
-    { x0: 3.45, x1: 4.35, z0: -10.85, z1: -10.0 },
+    // lounge nook (chair, lamp, side table) and the drinks fridge
+    { x0: 2.55, x1: 4.2, z0: -10.4, z1: -8.55 },
+    { x0: -4.6, x1: -3.95, z0: -10.9, z1: -10.2 },
   ],
   zones: storeZones,
   productSlugs: storeProducts.map((product) => product.slug),

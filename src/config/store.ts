@@ -10,6 +10,7 @@ export const storeBrand = {
   name: "Mtaani Supply Co.",
   signText: "MTAANI",
   signSub: "SUPPLY CO.  ·  CLOTHING & SOUND",
+  wordmark: "Mtaani",
   tagline: "Clothing and sound.",
   city: "Nairobi",
 } as const;
