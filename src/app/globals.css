@@ -2360,3 +2360,32 @@ ol {
     transition-duration: 0.001ms !important;
   }
 }
+
+.engine-mark {
+  position: absolute;
+  right: var(--gutter);
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.7rem 0.32rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(240, 232, 218, 0.92);
+  color: #161412;
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+.engine-mark img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.engine-mark strong {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}

@@ -477,6 +477,13 @@ export function ShowroomExperience() {
                   Skip to collection <span aria-hidden="true">↓</span>
                 </a>
 
+                <div className="engine-mark" aria-label="Powered by RX Engine">
+                  <span>Powered by</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/rx-mark.png" alt="" width={20} height={20} />
+                  <strong>RX Engine</strong>
+                </div>
+
                 <div className="scroll-rail" aria-hidden="true">
                   {["Approach", "Threshold", "Inside"].map((label, index) => (
                     <span className="scroll-rail__item" key={label} data-active={index === presence.phase}>
