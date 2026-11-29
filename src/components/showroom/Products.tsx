@@ -44,7 +44,8 @@ export function GltfProp({
     if (hide?.length) {
       const doomed: THREE.Object3D[] = [];
       clone.traverse((child) => {
-        if (hide.some((h) => child.name.includes(h))) doomed.push(child);
+        const material = child instanceof THREE.Mesh && !Array.isArray(child.material) ? child.material.name : "";
+        if (hide.some((h) => child.name.includes(h) || material.includes(h))) doomed.push(child);
       });
       for (const child of doomed) child.parent?.remove(child);
     }

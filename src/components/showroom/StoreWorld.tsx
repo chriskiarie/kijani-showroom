@@ -663,7 +663,7 @@ function Pendants({ positions }: { positions: V3[] }) {
   );
 }
 
-const NO_POT = ["base_low"];
+const NO_POT = ["_pot", "base_low"];
 
 /** Foliage in a matte white planter (the glTF's own terracotta pot is stripped). */
 function PlantInPlanter({
@@ -732,9 +732,9 @@ function PlantInPlanter({
 function PlantCorner() {
   return (
     <group>
-      <PlantInPlanter src="/models/calathea_orbifolia_01.glb" height={1.15} position={[3.05, 0.0, -5.75]} rotationY={1.1} planter={0.44} radius={0.3} stand />
-      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={1.05} position={[2.15, 0, -5.0]} rotationY={0.4} planter={0.36} radius={0.22} hide={NO_POT} />
-      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={0.72} position={[2.85, 0, -4.7]} rotationY={2.2} planter={0.3} radius={0.19} hide={NO_POT} />
+      <PlantInPlanter src="/models/calathea_orbifolia_01.glb" height={0.62} position={[2.95, 0.0, -5.6]} rotationY={1.1} planter={0.4} radius={0.26} stand />
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={0.9} position={[2.2, 0, -4.95]} rotationY={0.4} planter={0.34} radius={0.2} hide={NO_POT} />
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={0.55} position={[2.85, 0, -4.7]} rotationY={2.2} planter={0.26} radius={0.16} hide={NO_POT} />
     </group>
   );
 }
@@ -794,6 +794,16 @@ function drawBoucle(ctx: CanvasRenderingContext2D) {
     ctx.arc(x, y, 1.5 + rnd() * 3, rnd() * 6, rnd() * 6 + 3.4);
     ctx.stroke();
   }
+}
+
+function drawRunner(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#cfc5b2";
+  ctx.fillRect(0, 0, 128, 512);
+  ctx.fillStyle = "#1c1a18";
+  ctx.fillRect(10, 0, 5, 512);
+  ctx.fillRect(113, 0, 5, 512);
+  ctx.fillStyle = "rgba(120,108,90,0.35)";
+  for (let y = 0; y < 512; y += 4) ctx.fillRect(22, y, 84, 1);
 }
 
 function drawContact(ctx: CanvasRenderingContext2D) {
@@ -1019,6 +1029,21 @@ function LoungeNook() {
         <mesh position={[0, 0.58, 0]} castShadow>
           <cylinderGeometry args={[0.21, 0.21, 0.025, 28]} />
           <meshStandardMaterial map={marble} color="#ffffff" roughness={0.25} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/** Full-length leaning mirror in a slim black frame. */
+function LeaningMirror({ position, rotationY }: { position: V3; rotationY: number }) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <group rotation={[-0.1, 0, 0]}>
+        <Box p={[0, 0.95, 0]} s={[0.86, 1.9, 0.04]} color="#0e0d0c" rough={0.5} metal={0.4} cast={false} />
+        <mesh position={[0, 0.95, 0.024]}>
+          <planeGeometry args={[0.76, 1.8]} />
+          <meshStandardMaterial color="#aeb6b8" metalness={1} roughness={0.06} envMapIntensity={1.6} />
         </mesh>
       </group>
     </group>
@@ -1309,6 +1334,17 @@ function Exterior() {
   );
 }
 
+function Runner() {
+  const tex = useCanvasTexture(drawRunner, 128, 512);
+  if (!tex) return null;
+  return (
+    <mesh position={[0, 0.009, -5.0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[1.5, 7.2]} />
+      <meshStandardMaterial map={tex} roughness={1} />
+    </mesh>
+  );
+}
+
 function Interior() {
   const concrete = useCanvasTexture(drawConcrete, 512, 512);
   const floorMap = useMemo(() => {
@@ -1468,6 +1504,10 @@ function Interior() {
         />
       </Suspense>
 
+      {/* cream runner down the aisle, leaning mirror */}
+      <Runner />
+      <LeaningMirror position={[-4.66, 0.02, -8.7]} rotationY={Math.PI / 2} />
+
       {/* plant corner + lounge nook */}
       <PlantCorner />
       <LoungeNook />
@@ -1490,7 +1530,7 @@ function Interior() {
           rotationY={0.48}
         />
       </Suspense>
-      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={1.0} position={[4.22, 0, -0.5]} rotationY={-0.5} planter={0.4} radius={0.24} hide={NO_POT} />
+      <PlantInPlanter src="/models/store/potted_plant_01.glb" height={0.85} position={[4.2, 0, -0.5]} rotationY={-0.5} planter={0.36} radius={0.21} hide={NO_POT} />
 
       {/* lighting: nine wide spots + one fill. The pendants are visual only. */}
       <Spot position={[-2.6, 3.3, -3.4]} target={[-3.85, 1.0, -4.6]} intensity={46} angle={0.95} distance={12} />
