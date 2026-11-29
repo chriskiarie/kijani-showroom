@@ -96,3 +96,6 @@ Playwright (Apache-2.0) for QA. `sharp` (Apache-2.0) for image/OG generation.
 Not affiliated with any real retailer. No real orders, payments or personal data
 are collected by this demo; the enquiry form only sends what a visitor types, to
 the inbox configured via Web3Forms.
+
+## Demo wall art (placeholder)
+The store's back-wall prints in `public/posters/` (four album covers and the heart/Africa print) were supplied by the site owner for demo purposes only. The album covers are copyrighted by their owners and must be replaced with client-supplied artwork before public launch.

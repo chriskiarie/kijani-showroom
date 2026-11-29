@@ -191,97 +191,6 @@ function drawSunburst(ctx: CanvasRenderingContext2D) {
   ctx.fill();
 }
 
-type PosterSpec = { title: string; line: string; bg: string; fg: string; accent: string; style: number };
-
-const POSTERS: PosterSpec[] = [
-  { title: "NIGHT BUS FM", line: "LIVE · FRI 9PM", bg: "#13302c", fg: "#f1e7d0", accent: "#f2a33a", style: 0 },
-  { title: "KIOSK SOUL", line: "VINYL ONLY", bg: "#e9d9b8", fg: "#1a1816", accent: "#c8402a", style: 1 },
-  { title: "MATATU TAPES", line: "VOL. 3", bg: "#2a2f6b", fg: "#f6efe0", accent: "#ff6f91", style: 2 },
-  { title: "DUKA DISCO", line: "ALL NIGHT", bg: "#c8402a", fg: "#f6efe0", accent: "#151311", style: 3 },
-  { title: "LATE SHIFT", line: "SAT · DOORS 8", bg: "#161412", fg: "#f2a33a", accent: "#e9d9b8", style: 4 },
-  { title: "GOLDEN HOUR", line: "ROOFTOP SESSIONS", bg: "#f2a33a", fg: "#161412", accent: "#2a2f6b", style: 0 },
-  { title: "BASS & CHAI", line: "SUNDAYS", bg: "#3d6a55", fg: "#f6efe0", accent: "#f2d06b", style: 1 },
-];
-
-function drawPoster(ctx: CanvasRenderingContext2D, spec: PosterSpec) {
-  const w = 512;
-  const h = 720;
-  ctx.fillStyle = spec.bg;
-  ctx.fillRect(0, 0, w, h);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, w, h);
-  ctx.clip();
-
-  if (spec.style === 0) {
-    // vinyl
-    ctx.fillStyle = spec.fg;
-    ctx.beginPath();
-    ctx.arc(256, 300, 190, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = spec.bg;
-    ctx.lineWidth = 3;
-    for (let r = 60; r < 185; r += 16) {
-      ctx.beginPath();
-      ctx.arc(256, 300, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = spec.accent;
-    ctx.beginPath();
-    ctx.arc(256, 300, 52, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (spec.style === 1) {
-    // sun + stripes
-    ctx.fillStyle = spec.accent;
-    ctx.beginPath();
-    ctx.arc(256, 280, 150, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = spec.bg;
-    for (let i = 0; i < 7; i += 1) ctx.fillRect(90, 270 + i * 24, 340, 6 + i * 2);
-  } else if (spec.style === 2) {
-    // stacked arches
-    for (let i = 0; i < 5; i += 1) {
-      ctx.strokeStyle = i % 2 ? spec.accent : spec.fg;
-      ctx.lineWidth = 26;
-      ctx.beginPath();
-      ctx.arc(256, 470, 70 + i * 48, Math.PI, 0);
-      ctx.stroke();
-    }
-  } else if (spec.style === 3) {
-    // rays
-    ctx.translate(256, 330);
-    for (let i = 0; i < 24; i += 1) {
-      ctx.rotate((Math.PI * 2) / 24);
-      ctx.fillStyle = i % 2 ? spec.accent : spec.fg;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-26, -420);
-      ctx.lineTo(26, -420);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  } else {
-    // equaliser bars
-    for (let i = 0; i < 14; i += 1) {
-      const bar = 70 + ((i * 53) % 190);
-      ctx.fillStyle = i % 3 ? spec.fg : spec.accent;
-      ctx.fillRect(40 + i * 31, 480 - bar, 22, bar);
-    }
-  }
-  ctx.restore();
-
-  ctx.fillStyle = spec.style === 1 || spec.style === 5 ? spec.fg : spec.fg;
-  ctx.textBaseline = "alphabetic";
-  ctx.font = "900 74px 'Arial Black', Impact, Arial, sans-serif";
-  ctx.textAlign = "center";
-  const words = spec.title.split(" ");
-  words.forEach((word, i) => ctx.fillText(word, 256, 560 + i * 70));
-  ctx.fillStyle = spec.accent;
-  ctx.font = "700 28px Arial, Helvetica, sans-serif";
-  ctx.fillText(spec.line, 256, 560 + words.length * 70 + 14);
-}
-
 /** Non-suspending image loader: a missing file just leaves the slot empty. */
 function useImageTexture(src: string) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
@@ -309,64 +218,53 @@ function useImageTexture(src: string) {
   return tex;
 }
 
+function PosterFrame({
+  src,
+  x,
+  y,
+  w,
+  h,
+  r,
+}: {
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r: number;
+}) {
+  const tex = useImageTexture(src);
+  if (!tex) return null;
+  return (
+    <group position={[x, y, 0]} rotation={[0, 0, r]}>
+      <mesh position={[0, 0, -0.012]} castShadow>
+        <boxGeometry args={[w + 0.07, h + 0.07, 0.02]} />
+        <meshStandardMaterial color="#0f0e0d" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <planeGeometry args={[w, h]} />
+        <meshStandardMaterial map={tex} roughness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Demo wall art, owner-supplied. Replace the files in /public/posters with
+ *  client artwork (same names, or edit this list) before launch. */
+const WALL_ART = [
+  { src: "/posters/damn.webp", x: -3.35, y: 1.95, w: 1.05, h: 1.05, r: 0.02 },
+  { src: "/posters/gkmc.webp", x: -1.95, y: 2.15, w: 1.05, h: 1.05, r: -0.015 },
+  { src: "/posters/heart-africa.webp", x: -0.3, y: 2.05, w: 1.5, h: 1.125, r: 0 },
+  { src: "/posters/ok-hand.webp", x: 1.35, y: 2.15, w: 1.05, h: 1.05, r: 0.015 },
+  { src: "/posters/nwts.webp", x: 2.75, y: 1.95, w: 1.05, h: 1.05, r: -0.02 },
+];
+
 function PosterWall() {
-  const textures = useMemo(() => {
-    if (typeof document === "undefined") return [] as THREE.CanvasTexture[];
-    return POSTERS.map((spec) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 720;
-      const ctx = canvas.getContext("2d");
-      if (ctx) drawPoster(ctx, spec);
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
-      return tex;
-    });
-  }, []);
-
-  useEffect(() => () => textures.forEach((tex) => tex.dispose()), [textures]);
-
-  const layout: { x: number; y: number; w: number; r: number }[] = [
-    { x: -3.4, y: 1.95, w: 0.95, r: 0.03 },
-    { x: -2.2, y: 2.25, w: 1.0, r: -0.02 },
-    { x: 1.6, y: 1.85, w: 0.95, r: -0.03 },
-    { x: 2.75, y: 2.2, w: 1.0, r: 0.02 },
-    { x: 3.75, y: 1.9, w: 0.8, r: -0.02 },
-  ];
-
-  const art = useImageTexture("/posters/heart-africa.webp");
-
   return (
     <group position={[0, 0, -10.86]}>
-      {art ? (
-        <group position={[-0.3, 2.05, 0]}>
-          <mesh position={[0, 0, -0.012]} castShadow>
-            <boxGeometry args={[1.62, 1.26, 0.03]} />
-            <meshStandardMaterial color="#0f0e0d" roughness={0.6} />
-          </mesh>
-          <mesh>
-            <planeGeometry args={[1.5, 1.125]} />
-            <meshStandardMaterial map={art} roughness={0.7} />
-          </mesh>
-        </group>
-      ) : null}
-      {layout.map((item, i) => {
-        const tex = textures[i % textures.length];
-        const h = item.w * 1.4;
-        return (
-          <group key={i} position={[item.x, item.y, 0]} rotation={[0, 0, item.r]}>
-            <mesh position={[0, 0, -0.012]} castShadow>
-              <boxGeometry args={[item.w + 0.05, h + 0.05, 0.02]} />
-              <meshStandardMaterial color="#0f0e0d" roughness={0.6} />
-            </mesh>
-            <mesh>
-              <planeGeometry args={[item.w, h]} />
-              <meshStandardMaterial map={tex ?? null} roughness={0.75} />
-            </mesh>
-          </group>
-        );
-      })}
+      {WALL_ART.map((art) => (
+        <PosterFrame key={art.src} {...art} />
+      ))}
     </group>
   );
 }
