@@ -1097,6 +1097,65 @@ ol {
   color: #d8b48d;
 }
 
+.room-switch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(24, 23, 20, 0.5);
+  border: 1px solid rgba(246, 239, 228, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.room-switch button {
+  appearance: none;
+  display: grid;
+  gap: 0.05rem;
+  justify-items: center;
+  min-height: 44px;
+  padding: 0.35rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: rgba(246, 239, 228, 0.78);
+  background: transparent;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.room-switch button small {
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.room-switch button:hover:not(:disabled),
+.room-switch button:focus-visible {
+  background: rgba(246, 239, 228, 0.14);
+}
+
+.room-switch button[aria-pressed="true"],
+.room-switch button[aria-pressed="true"]:hover:not(:disabled) {
+  background: #f6efe4;
+  color: #23211d;
+}
+
+.room-switch button:disabled {
+  cursor: progress;
+}
+
+@media (max-width: 900px) {
+  .room-switch {
+    top: 64px;
+  }
+}
+
 .inspect-bar {
   position: absolute;
   left: 50%;

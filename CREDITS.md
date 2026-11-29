@@ -51,6 +51,12 @@ images are WebP in `public/images/products/`.
 
 Both are self-hosted as variable `woff2` files in `src/app/fonts/`.
 
+## Mtaani Supply Co. (second room)
+
+The clothing store, its sign, garments, sneakers, cap, sculpture and music
+posters are original procedural artwork generated in code. The poster titles
+and bands are fictional. No third-party photos or models are used in that room.
+
 ## Software
 
 Next.js, React, React Three Fiber, drei, three.js —

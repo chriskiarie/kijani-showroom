@@ -110,7 +110,7 @@ function Pouf({ position }: { position: [number, number, number] }) {
   );
 }
 
-function Hotspot({
+export function Hotspot({
   product,
   onOpen,
 }: {

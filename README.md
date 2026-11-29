@@ -76,6 +76,17 @@ is not configured and shows the email address instead.
 5. **Zones.** Entrance / Display A / Counter / Atelier buttons glide you to framed
    viewpoints. Press Enter next to a piece (a prompt appears) to open its details.
 
+### Second room: Mtaani Supply Co.
+
+A room switcher at the top of the stage swaps the design shop for a clothing
+store with the same controls: a glass shopfront and lit sign you can look at from
+the street, a door that opens as you arrive, rails of clothes left and right, a
+counter you can look behind, a wall of music posters, and a lit sculpture on the
+right. It is fully procedural (shapes, canvas posters, neon), so it adds no image
+or model files, and it is only downloaded when you walk over to it. Rooms are
+data-driven: see `src/config/rooms.ts` (bounds, colliders, zones) and
+`src/config/store.ts` (brand, zones, products).
+
 ### Fallbacks
 
 The 3D experience is skipped — and the 2D gallery shown instead — when:

@@ -98,7 +98,7 @@ export function ProductPanel({
         ref={panelRef}
       >
         <div className="product-panel__bar">
-          <span>{product.category} · {shop.city}</span>
+          <span>{product.category} · {product.shopName ?? shop.name}</span>
           <button
             type="button"
             className="icon-btn"
@@ -112,6 +112,7 @@ export function ProductPanel({
           </button>
         </div>
 
+        {product.images.length > 0 ? (
         <div className="product-panel__media">
           {product.images.slice(0, 3).map((image, index) => (
             <img
@@ -125,6 +126,7 @@ export function ProductPanel({
             />
           ))}
         </div>
+        ) : null}
 
         <div className="product-panel__body">
           <p className="eyebrow">{product.category}</p>
@@ -154,9 +156,11 @@ export function ProductPanel({
             <button type="button" className="btn btn--primary" onClick={revealForm}>
               Enquire about this piece
             </button>
-            <a className="btn btn--ghost" href="#visit" onClick={onClose}>
-              Visit the shop
-            </a>
+            {product.shopName ? null : (
+              <a className="btn btn--ghost" href="#visit" onClick={onClose}>
+                Visit the shop
+              </a>
+            )}
           </div>
 
           <div ref={formRef}>
@@ -164,7 +168,7 @@ export function ProductPanel({
               <EnquiryForm
                 compact
                 interest={product.name}
-                subject={`Enquiry — ${product.name} — ${shop.name}`}
+                subject={`Enquiry — ${product.name} — ${product.shopName ?? shop.name}`}
               />
             ) : null}
           </div>

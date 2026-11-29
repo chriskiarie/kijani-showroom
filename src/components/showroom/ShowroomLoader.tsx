@@ -6,15 +6,21 @@ export function ShowroomLoader({
   progress,
   done,
   label,
+  title = shop.name,
+  mark = true,
 }: {
   progress: number;
   done: boolean;
   label: string;
+  title?: string;
+  /** The leaf mark belongs to Kijani House only. */
+  mark?: boolean;
 }) {
   const pct = Math.max(0, Math.min(100, Math.round(progress)));
   return (
     <div className="loader" data-done={done} aria-hidden={done} role="status" aria-live="polite">
       <div className="loader__inner">
+        {mark ? (
         <svg className="loader__mark" viewBox="0 0 40 40" aria-hidden="true">
           <rect width="40" height="40" rx="9" fill="currentColor" opacity="0.16" />
           <path d="M20 31V18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -25,7 +31,8 @@ export function ShowroomLoader({
             opacity="0.55"
           />
         </svg>
-        <p className="loader__title">{shop.name}</p>
+        ) : null}
+        <p className="loader__title">{title}</p>
         <p className="loader__sub">{label}</p>
         <div
           className="loader__bar"

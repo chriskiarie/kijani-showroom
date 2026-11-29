@@ -21,7 +21,11 @@ export type Presence = {
 export type ZoneRequest = { index: number; nonce: number } | null;
 
 /** What the camera should orbit while a piece is being inspected. */
-export type InspectTarget = { slug: string; focus: [number, number, number] } | null;
+export type InspectTarget = {
+  slug: string;
+  focus: [number, number, number];
+  view?: { theta?: number; dist?: number };
+} | null;
 
 type Pose = { x: number; z: number; y: number; yaw: number; pitch: number };
 
@@ -206,8 +210,8 @@ export function PlayerRig({
         st.focus.set(inspect.focus[0], inspect.focus[1], inspect.focus[2]);
         const dx = p.x - st.focus.x;
         const dz = p.z - st.focus.z;
-        st.theta = Math.atan2(dx, dz);
-        st.d = clamp(Math.hypot(dx, dz), 1.3, 2.4);
+        st.theta = inspect.view?.theta ?? Math.atan2(dx, dz);
+        st.d = inspect.view?.dist ?? clamp(Math.hypot(dx, dz), 1.3, 2.4);
         st.dEff = st.d;
         st.h = 0.3;
         st.mode = "toInspect";

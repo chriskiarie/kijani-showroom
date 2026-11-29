@@ -14,9 +14,13 @@ export type ProductImage = {
  * `body` and `gallery` can later be populated from a Sanity document without
  * changing the 3D scene or the quote panel.
  */
+export type ProceduralShape = "bomber" | "tee" | "sneakers" | "cap" | "sculpture";
+
 export type Product = {
   _id?: string;
   _type?: "product";
+  /** Shop the piece belongs to when it is not Kijani House (second room). */
+  shopName?: string;
   slug: string;
   name: string;
   category: string;
@@ -29,9 +33,12 @@ export type Product = {
   leadTime: string;
   images: ProductImage[];
   hotspot: Vec3;
+  /** Preferred inspect camera: angle around the piece (0 = from +z) and distance. */
+  inspectView?: { theta?: number; dist?: number };
   model:
     | { kind: "gltf"; src: string; height: number; y: number; rotation?: Vec3 }
-    | { kind: "pouf"; height: number; y: number };
+    | { kind: "pouf"; height: number; y: number }
+    | { kind: "procedural"; shape: ProceduralShape; height: number; y: number };
   /** Optional CMS shape for a later Sanity migration. */
   sanity?: {
     _id?: string;

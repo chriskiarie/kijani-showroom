@@ -1,13 +1,16 @@
 import { shop, type Vec3, type Zone } from "./shop";
+import { storeBrand, storeProducts, storeZones } from "./store";
 
 /** Axis-aligned rectangle on the floor plane (x / z, metres). */
 export type Rect = { x0: number; x1: number; z0: number; z1: number };
 
-export type RoomId = "showroom";
+export type RoomId = "showroom" | "store";
 
 export type RoomConfig = {
   id: RoomId;
   label: string;
+  /** Short line for the room switcher. */
+  blurb: string;
   /** First-person start: standing in the street, looking at the shopfront. */
   spawn: { x: number; z: number; yaw: number };
   /** Eye height in metres. */
@@ -34,6 +37,7 @@ export type RoomConfig = {
 const showroom: RoomConfig = {
   id: "showroom",
   label: "Kijani House",
+  blurb: "Design shop",
   spawn: { x: 0, z: 19, yaw: 0 },
   eye: 1.68,
   door: { x: 0, z: 0.06 },
@@ -81,8 +85,43 @@ const showroom: RoomConfig = {
   productSlugs: shop.products.map((product) => product.slug),
 };
 
-export const rooms: Record<RoomId, RoomConfig> = { showroom };
-export const roomList: RoomConfig[] = [showroom];
+const store: RoomConfig = {
+  id: "store",
+  label: storeBrand.name,
+  blurb: "Clothing store",
+  spawn: { x: 0, z: 19, yaw: 0 },
+  eye: 1.68,
+  door: { x: 0, z: 0.06 },
+  insideZ: 0.1,
+  approachZ: 5,
+  walk: [
+    { x0: -11, x1: 11, z0: 0.45, z1: 21.5 },
+    { x0: -1.0, x1: 1.0, z0: -0.5, z1: 0.6 },
+    { x0: -4.15, x1: 4.15, z0: -10.3, z1: -0.3 },
+  ],
+  blockers: [
+    // street furniture
+    { x0: -4.9, x1: -3.5, z0: 1.4, z1: 2.8 },
+    { x0: 3.5, x1: 4.9, z0: 1.4, z1: 2.8 },
+    ...[5.2, 9.2].flatMap((z) =>
+      [-3.4, 3.4].map((x) => ({ x0: x - 0.4, x1: x + 0.4, z0: z - 0.4, z1: z + 0.4 })),
+    ),
+    // clothing rails left and right
+    { x0: -4.3, x1: -3.05, z0: -7.9, z1: -1.7 },
+    { x0: 3.05, x1: 4.3, z0: -7.9, z1: -1.7 },
+    // sneaker table
+    { x0: -2.65, x1: -1.35, z0: -6.65, z1: -5.35 },
+    // art plinth
+    { x0: 1.5, x1: 3.3, z0: -6.3, z1: -4.5 },
+    // counter (the ends stay open so you can walk behind it)
+    { x0: -1.95, x1: 1.95, z0: -8.95, z1: -7.45 },
+  ],
+  zones: storeZones,
+  productSlugs: storeProducts.map((product) => product.slug),
+};
+
+export const rooms: Record<RoomId, RoomConfig> = { showroom, store };
+export const roomList: RoomConfig[] = [showroom, store];
 export const defaultRoom: RoomId = "showroom";
 
 export type { Vec3 };

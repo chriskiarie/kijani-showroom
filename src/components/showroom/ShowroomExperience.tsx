@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { allProducts, findProduct, inspectFocus } from "@/config/catalog";
-import { defaultRoom, rooms } from "@/config/rooms";
+import { defaultRoom, roomList, rooms, type RoomId } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
 import { ARROW_CODES, createInput, MOVE_CODES } from "./input";
@@ -31,20 +31,36 @@ const Scene = dynamic(() => import("./Scene").then((mod) => mod.Scene), {
 
 type Mode = "detecting" | "3d" | "fallback";
 
-const CAPTIONS = [
-  {
-    index: "01 — Approach",
-    title: "A room that asks you to slow down.",
-    body: "Walk from the street to the door with W A S D or the arrow keys. Hold Shift to hurry, drag to look around.",
-    cue: "Keep walking",
-  },
-  {
-    index: "02 — The threshold",
-    title: "The door is already open.",
-    body: "A pivot of glass and bronze. Inside, the light turns warmer and the city falls away.",
-    cue: "Step inside",
-  },
-];
+const CAPTIONS: Record<RoomId, { index: string; title: string; body: string; cue: string }[]> = {
+  showroom: [
+    {
+      index: "01 — Approach",
+      title: "A room that asks you to slow down.",
+      body: "Walk from the street to the door with W A S D or the arrow keys. Hold Shift to hurry, drag to look around.",
+      cue: "Keep walking",
+    },
+    {
+      index: "02 — The threshold",
+      title: "The door is already open.",
+      body: "A pivot of glass and bronze. Inside, the light turns warmer and the city falls away.",
+      cue: "Step inside",
+    },
+  ],
+  store: [
+    {
+      index: "01 — Approach",
+      title: "Sound on. Doors open.",
+      body: "Walk up to the glass door under the sign with W A S D or the arrow keys. Hold Shift to hurry, drag to look around.",
+      cue: "Keep walking",
+    },
+    {
+      index: "02 — The threshold",
+      title: "Step in off the street.",
+      body: "Rails left and right, the counter ahead, and a wall of posters behind it.",
+      cue: "Step inside",
+    },
+  ],
+};
 
 const IDLE_PRESENCE: Presence = { phase: 0, inside: false, zone: 0, near: null };
 
@@ -123,8 +139,10 @@ export function ShowroomExperience() {
   const inspectRef = useRef<string | null>(null);
   const zoneNonce = useRef(0);
 
-  const room = rooms[defaultRoom];
-
+  const [roomId, setRoomId] = useState<RoomId>(defaultRoom);
+  const [roomLoading, setRoomLoading] = useState(false);
+  const room = rooms[roomId];
+  const captions = CAPTIONS[roomId];
   const [capability, setCapability] = useState<Capability | null>(null);
   const [mode, setMode] = useState<Mode>("detecting");
   const [loaded, setLoaded] = useState(false);
@@ -144,7 +162,10 @@ export function ShowroomExperience() {
 
   const inspected = useMemo(() => findProduct(inspectSlug), [inspectSlug]);
   const inspectTarget: InspectTarget = useMemo(
-    () => (inspected ? { slug: inspected.slug, focus: inspectFocus(inspected) } : null),
+    () =>
+      inspected
+        ? { slug: inspected.slug, focus: inspectFocus(inspected), view: inspected.inspectView }
+        : null,
     [inspected],
   );
 
@@ -356,6 +377,20 @@ export function ShowroomExperience() {
     armedRef.current = true;
   }, []);
 
+  const switchRoom = (next: RoomId) => {
+    if (next === roomId || roomLoading) return;
+    presenceRef.current = IDLE_PRESENCE;
+    setPresence(IDLE_PRESENCE);
+    setInspectSlug(null);
+    setSelectedSlug(null);
+    setZoneRequest(null);
+    setInteriorStarted(false);
+    input.current.keys.clear();
+    input.current.joy = { x: 0, y: 0 };
+    setRoomLoading(true);
+    setRoomId(next);
+  };
+
   const goToZone = (index: number) => {
     zoneNonce.current += 1;
     setZoneRequest({ index, nonce: zoneNonce.current });
@@ -398,7 +433,10 @@ export function ShowroomExperience() {
                   quality={quality}
                   onPresence={handlePresence}
                   onProgress={setAssetProgress}
-                  onReady={() => setLoaded(true)}
+                  onReady={() => {
+                    setLoaded(true);
+                    setRoomLoading(false);
+                  }}
                   onDegrade={() => setDegraded(true)}
                   onOpen={(slug) => setInspectSlug(slug)}
                 />
@@ -417,7 +455,22 @@ export function ShowroomExperience() {
               <div className="stage-ui">
                 <div className="stage-badge">
                   <span className="stage-badge__dot" aria-hidden="true" />
-                  <span>3D showroom · walk it</span>
+                  <span>3D room · walk it</span>
+                </div>
+
+                <div className="room-switch" role="group" aria-label="Choose a room to walk through">
+                  {roomList.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      aria-pressed={r.id === roomId}
+                      disabled={roomLoading}
+                      onClick={() => switchRoom(r.id)}
+                    >
+                      <span>{r.label}</span>
+                      <small>{r.blurb}</small>
+                    </button>
+                  ))}
                 </div>
 
                 <a className="stage-skip" href="#collection">
@@ -434,12 +487,12 @@ export function ShowroomExperience() {
 
                 {inspected ? null : presence.phase < 2 ? (
                   <div className="stage-caption" key={presence.phase}>
-                    <p className="stage-caption__index">{CAPTIONS[presence.phase].index}</p>
-                    <h3>{CAPTIONS[presence.phase].title}</h3>
-                    <p>{CAPTIONS[presence.phase].body}</p>
+                    <p className="stage-caption__index">{captions[presence.phase].index}</p>
+                    <h3>{captions[presence.phase].title}</h3>
+                    <p>{captions[presence.phase].body}</p>
                     <span className="stage-caption__scroll">
                       <i aria-hidden="true" />
-                      {CAPTIONS[presence.phase].cue}
+                      {captions[presence.phase].cue}
                     </span>
                   </div>
                 ) : (
@@ -519,19 +572,27 @@ export function ShowroomExperience() {
 
                 <p className="sr-only" aria-live="polite">
                   {presence.inside
-                    ? `Inside the showroom, ${zone.label}. Walk with W A S D or the arrow keys, and press Enter next to a piece to open its details. The buttons below jump to each area.`
-                    : "Outside the showroom. Walk with W A S D or the arrow keys, or use Skip to collection to browse without the 3D view."}
+                    ? `Inside ${room.label}, ${zone.label}. Walk with W A S D or the arrow keys, and press Enter next to a piece to open its details. The buttons below jump to each area.`
+                    : `Outside ${room.label}. Walk with W A S D or the arrow keys, or use Skip to collection to browse without the 3D view.`}
                 </p>
               </div>
             </>
           ) : null}
 
-          {mode === "detecting" || (mode === "3d" && !loaderDone) ? (
+          {mode === "detecting" || (mode === "3d" && (!loaderDone || roomLoading)) ? (
             <Suspense fallback={null}>
               <ShowroomLoader
-                progress={mode === "detecting" ? 8 : Math.max(assetProgress, 6)}
-                done={loaderDone}
-                label={mode === "detecting" ? "Checking your device" : "Lighting the room"}
+                progress={mode === "detecting" ? 8 : roomLoading ? 60 : Math.max(assetProgress, 6)}
+                done={loaderDone && !roomLoading}
+                label={
+                  mode === "detecting"
+                    ? "Checking your device"
+                    : roomLoading
+                      ? "Walking over"
+                      : "Lighting the room"
+                }
+                title={roomId === "store" ? rooms.store.label : undefined}
+                mark={roomId === "showroom"}
               />
             </Suspense>
           ) : null}

@@ -158,6 +158,77 @@ async function runDesktop() {
   await page.close();
 }
 
+async function runStore() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") problems.push(`store console: ${msg.text()}`);
+  });
+  page.on("pageerror", (error) => problems.push(`store pageerror: ${error.message}`));
+
+  await page.goto(`${BASE}/?view=3d&debug=1`, { waitUntil: "networkidle" });
+  await hideLoader(page);
+  await focusExperience(page);
+
+  // Switch rooms with the room switcher.
+  await page.locator(".room-switch button").nth(1).click();
+  await page.waitForFunction(() => !document.querySelector(".loader"), null, { timeout: 90000 }).catch(() => {
+    problems.push("store: loader never finished after switching rooms");
+  });
+  await settle(page, 1200);
+  const pressed = await page.locator('.room-switch button[aria-pressed="true"]').textContent();
+  if (!pressed?.includes("Mtaani")) problems.push(`store: room switcher shows "${pressed}" instead of the store`);
+  await page.screenshot({ path: `${OUT}/11-store-exterior-desktop.png`, timeout: 120000 });
+
+  const start = await player(page);
+  if (!start || start.z < 18) problems.push("store: player did not respawn on the street");
+
+  const atDoor = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < 3);
+  await settle(page, 900);
+  await page.screenshot({ path: `${OUT}/12-store-door-desktop.png`, timeout: 120000 });
+  const inside = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < -2);
+  if (!inside || inside.z > -1.5) problems.push(`store: never got inside (z=${atDoor?.z} then ${inside?.z})`);
+  await settle(page, 900);
+  await page.screenshot({ path: `${OUT}/13-store-interior-desktop.png`, timeout: 120000 });
+
+  const hotspots = await page.locator(".hotspot").count();
+  if (hotspots !== 5) problems.push(`store: expected 5 hotspots, found ${hotspots}`);
+
+  // Collision: the counter blocks the way to the back wall (centre aisle).
+  const blocked = await walk(page, ["KeyW", "ShiftLeft"], (s) => s.z < -9, 25000);
+  if (blocked && blocked.z < -7.4) problems.push(`store: walked through the counter (z=${blocked.z})`);
+
+  for (const name of ["Court Sneaker", "Resonance"]) {
+    await page.locator(`.hotspot[aria-label^="${name}"]`).dispatchEvent("click");
+    await page.waitForSelector(".inspect-bar", { timeout: 5000 }).catch(() => {
+      problems.push(`store: ${name} did not enter inspect mode`);
+    });
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `${OUT}/14-store-${name.split(" ")[0].toLowerCase()}-desktop.png`, timeout: 120000 });
+    if (name === "Resonance") {
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".product-panel", { timeout: 5000 }).catch(() => {
+        problems.push("store: product panel did not open for Resonance");
+      });
+      await settle(page, 600);
+      await page.screenshot({ path: `${OUT}/15-store-panel-desktop.png`, timeout: 120000 });
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(3500);
+  }
+
+  // And back to the design shop.
+  await page.locator(".room-switch button").nth(0).click();
+  await page.waitForFunction(() => !document.querySelector(".loader"), null, { timeout: 90000 }).catch(() => {
+    problems.push("store: loader never finished after switching back");
+  });
+  await settle(page, 1000);
+  const back = await page.locator('.room-switch button[aria-pressed="true"]').textContent();
+  if (!back?.includes("Kijani")) problems.push("store: could not switch back to Kijani House");
+  await page.close();
+}
+
 async function runMobile() {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -173,10 +244,10 @@ async function runMobile() {
   await page.goto(`${BASE}/?view=3d&debug=1`, { waitUntil: "networkidle" });
   await hideLoader(page);
   await settle(page, 700);
-  await page.screenshot({ path: `${OUT}/09-hero-mobile.png`, timeout: 120000 });
+  await page.screenshot({ path: `${OUT}/16-hero-mobile.png`, timeout: 120000 });
 
   await focusExperience(page);
-  await page.screenshot({ path: `${OUT}/10-exterior-mobile.png`, timeout: 120000 });
+  await page.screenshot({ path: `${OUT}/17-exterior-mobile.png`, timeout: 120000 });
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -217,6 +288,7 @@ async function runReducedMotion() {
 
 try {
   await runDesktop();
+  await runStore();
   await runMobile();
   await runFallback();
   await runReducedMotion();

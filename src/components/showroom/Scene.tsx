@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, useProgress } from "@react-three/drei";
 import * as THREE from "three";
@@ -11,6 +11,9 @@ import { Interior } from "./Interior";
 import type { InputState } from "./input";
 import { PlayerRig, type InspectTarget, type Presence, type ZoneRequest } from "./PlayerRig";
 import { Products } from "./Products";
+
+// The clothing store is only fetched when the visitor walks over to it.
+const StoreWorld = lazy(() => import("./StoreWorld").then((mod) => ({ default: mod.StoreWorld })));
 
 export type Quality = {
   shadows: boolean;
@@ -180,16 +183,27 @@ export function Scene({
         shadow-camera-bottom={-16}
       />
 
-      <Suspense fallback={null}>
-        <Exterior />
-        <Interior />
-        <GlassDoor open={doorOpen} />
+      <Suspense fallback={null} key={room.id}>
+        {room.id === "store" ? (
+          <StoreWorld
+            doorOpen={doorOpen}
+            showHotspots={showHotspots}
+            shadows={quality.shadows}
+            onOpen={onOpen}
+          />
+        ) : (
+          <>
+            <Exterior />
+            <Interior />
+            <GlassDoor open={doorOpen} />
 
-        {interiorStarted ? (
-          <Suspense fallback={null}>
-            <Products showHotspots={showHotspots} onOpen={onOpen} />
-          </Suspense>
-        ) : null}
+            {interiorStarted ? (
+              <Suspense fallback={null}>
+                <Products showHotspots={showHotspots} onOpen={onOpen} />
+              </Suspense>
+            ) : null}
+          </>
+        )}
 
         <FirstFrame onReady={onReady} />
       </Suspense>

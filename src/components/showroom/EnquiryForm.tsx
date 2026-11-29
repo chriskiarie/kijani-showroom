@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { allProducts } from "@/config/catalog";
 import { shop } from "@/config/shop";
 import { EMAIL_RE, sendEnquiry, type SendResult } from "@/lib/enquiry";
 
@@ -108,7 +109,7 @@ export function EnquiryForm({ interest, subject, compact = false, onDone }: Prop
         <div className="field">
           <label htmlFor={`${uid}-interest`}>Interested in</label>
           <select id={`${uid}-interest`} name="interest" defaultValue={interest ?? "Something else"}>
-            {shop.products.map((product) => (
+            {allProducts.map((product) => (
               <option key={product.slug} value={product.name}>
                 {product.name}
               </option>
