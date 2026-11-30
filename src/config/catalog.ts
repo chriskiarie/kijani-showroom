@@ -1,8 +1,8 @@
-import { shop, type Product, type Vec3 } from "./shop";
-import { storeProducts } from "./store";
+import { activeClient } from "./clients";
+import type { Product, Vec3 } from "./shop";
 
 /** Every product that can be inspected in any room. */
-export const allProducts: Product[] = [...shop.products, ...storeProducts];
+export const allProducts: Product[] = activeClient.rooms.flatMap((room) => room.products);
 
 export function findProduct(slug: string | null | undefined) {
   return slug ? (allProducts.find((product) => product.slug === slug) ?? null) : null;
