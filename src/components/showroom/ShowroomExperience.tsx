@@ -180,11 +180,13 @@ export function ShowroomExperience() {
   const quality: Quality = useMemo(
     () => ({
       shadows: !degraded,
-      maxDpr: degraded ? 1 : roomId === "store" ? 1.5 : 2,
-      antialias: true,
-      shadowMap: degraded ? 1024 : 2048,
+      // Phones: cap the pixel ratio hard (it is the biggest GPU cost) and
+      // use smaller shadow maps. Desktops keep the full-quality tier.
+      maxDpr: degraded ? 1 : touch ? (roomId === "store" ? 1.25 : 1.5) : roomId === "store" ? 1.5 : 2,
+      antialias: !touch,
+      shadowMap: degraded || touch ? 1024 : 2048,
     }),
-    [degraded, roomId],
+    [degraded, roomId, touch],
   );
 
   /* ---------------------------------------------------------- capability */

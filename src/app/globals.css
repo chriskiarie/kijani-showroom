@@ -2389,3 +2389,66 @@ ol {
   font-weight: 700;
   letter-spacing: 0.16em;
 }
+
+/* ------------------------------------------------- phone pass: in-room UI */
+@media (max-width: 700px) {
+  .stage-badge {
+    font-size: 0.56rem;
+    padding: 0.42rem 0.65rem;
+  }
+  .stage-skip {
+    top: 14px;
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+    padding: 0.42rem 0.65rem;
+  }
+  .room-switch {
+    top: 56px;
+    max-width: calc(100% - 2 * var(--gutter));
+  }
+  .room-switch button {
+    min-height: 40px;
+    padding: 0.28rem 0.8rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .room-switch button small {
+    font-size: 0.46rem;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+  .stage-caption {
+    max-width: 22rem;
+  }
+  .stage-caption__index {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+  }
+  .stage-caption h2,
+  .stage-caption h3 {
+    margin-top: 0.3rem;
+    font-size: clamp(1.35rem, 6vw, 1.7rem);
+    line-height: 1.08;
+  }
+  .stage-caption p {
+    margin-top: 0.4rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .stage-caption__scroll {
+    font-size: 0.54rem;
+  }
+  .experience__vignette {
+    background:
+      linear-gradient(180deg, rgba(20, 19, 17, 0.5) 0%, transparent 22%),
+      linear-gradient(0deg, rgba(20, 19, 17, 0.82) 0%, transparent 52%);
+  }
+  .engine-mark {
+    transform: scale(0.85);
+    transform-origin: bottom right;
+  }
+}
