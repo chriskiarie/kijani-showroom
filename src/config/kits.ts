@@ -9,6 +9,33 @@ export type Rect = { x0: number; x1: number; z0: number; z1: number };
  */
 export type KitId = "boutique" | "clothing-store";
 
+/** Colours a client can override per room. Everything else stays kit-owned. */
+export type KitTheme = {
+  /** Side and general interior walls. */
+  wall: string;
+  /** Feature (back) wall; kits without one ignore it. */
+  backWall: string;
+  /** Shopfront facade. */
+  facade: string;
+  /** Raised panels on the facade. */
+  panel: string;
+  /** Dark trim: frames, ironwork, sign letters. */
+  ink: string;
+  /** Metal accents: handles, hardware. */
+  accent: string;
+  /** Darker accent for exterior metalwork. */
+  accentDeep: string;
+};
+
+/** Text on the shopfront sign. */
+export type RoomSign = {
+  text: string;
+  /** Small second line under the sign text. */
+  sub: string;
+  /** Script wordmark (clothing-store kit). */
+  wordmark: string;
+};
+
 export type KitGeometry = {
   /** First-person start: standing in the street, looking at the shopfront. */
   spawn: { x: number; z: number; yaw: number };
@@ -16,6 +43,8 @@ export type KitGeometry = {
   eye: number;
   /** World position the proximity door reacts to. */
   door: { x: number; z: number };
+  /** Default colours; a client can override any of them per room. */
+  theme: KitTheme;
   /** Anything with z below this counts as "inside". */
   insideZ: number;
   /** Z of the threshold used for the Approach / Threshold captions. */
@@ -27,6 +56,15 @@ export type KitGeometry = {
 };
 
 const boutique: KitGeometry = {
+  theme: {
+    wall: "#e0d2bc",
+    backWall: "#e0d2bc",
+    facade: "#e7ddcd",
+    panel: "#e7ddcd",
+    ink: "#2b2823",
+    accent: "#B28A4A",
+    accentDeep: "#8a6a3c",
+  },
   spawn: { x: 0, z: 19, yaw: 0 },
   eye: 1.68,
   door: { x: 0, z: 0.06 },
@@ -73,6 +111,15 @@ const boutique: KitGeometry = {
 };
 
 const clothingStore: KitGeometry = {
+  theme: {
+    wall: "#26231f",
+    backWall: "#12403b",
+    facade: "#e9e2d4",
+    panel: "#f1ebde",
+    ink: "#14110e",
+    accent: "#B28A4A",
+    accentDeep: "#8a6a3c",
+  },
   spawn: { x: 0, z: 19, yaw: 0 },
   eye: 1.68,
   door: { x: 0, z: 0.06 },

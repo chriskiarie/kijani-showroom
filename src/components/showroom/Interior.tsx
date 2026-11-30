@@ -3,11 +3,9 @@
 import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { shop } from "@/config/shop";
+import { rooms } from "@/config/rooms";
 
-const wallColor = "#e0d2bc";
-const ink = "#2c2924";
-const brass = shop.theme.brass;
+const { wall: wallColor, ink, accent: brass } = rooms.showroom.theme;
 
 export function Interior() {
   const maps = useTexture({

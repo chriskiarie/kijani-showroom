@@ -4,7 +4,10 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { storeBrand, storeProducts } from "@/config/store";
+import { rooms } from "@/config/rooms";
+import { storeProducts } from "@/config/store";
+
+const { theme: STORE_THEME, sign: STORE_SIGN } = rooms.store;
 import { GlassDoor } from "./Door";
 import { GltfProp, Hotspot } from "./Products";
 
@@ -869,18 +872,18 @@ const WORDMARK_FONT = "'Mtaani Script', 'Palatino Linotype', Palatino, Georgia, 
 
 function drawWordmark(ctx: CanvasRenderingContext2D) {
   ctx.clearRect(0, 0, 1536, 384);
-  ctx.fillStyle = "#14110e";
+  ctx.fillStyle = STORE_THEME.ink;
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
   ctx.font = `italic 400 250px ${WORDMARK_FONT}`;
   ctx.save();
   ctx.translate(768, 150);
   ctx.transform(1, 0, -0.12, 1, 0, 0);
-  ctx.fillText(storeBrand.wordmark, 0, 0);
+  ctx.fillText(STORE_SIGN.wordmark, 0, 0);
   ctx.restore();
   ctx.font = "500 38px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#3a352f";
-  spaced(ctx, storeBrand.signSub, 768, 322, 12);
+  spaced(ctx, STORE_SIGN.sub, 768, 322, 12);
 }
 
 function drawFridgeLabel(ctx: CanvasRenderingContext2D) {
@@ -1227,8 +1230,8 @@ function RopeBollards() {
 
 function Exterior() {
   const wordmark = useWordmarkTexture();
-  const CREAM_WALL = "#e9e2d4";
-  const PANEL = "#f1ebde";
+  const CREAM_WALL = STORE_THEME.facade;
+  const PANEL = STORE_THEME.panel;
 
   return (
     <group>
@@ -1367,9 +1370,9 @@ function Interior() {
         <meshStandardMaterial map={floorMap} color="#d8d5ce" roughness={0.42} metalness={0.05} envMapIntensity={0.9} />
       </mesh>
       <Box p={[0, 3.5, -5.5]} s={[9.4, 0.12, 11]} color="#151413" rough={0.95} />
-      <Box p={[-4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#26231f" rough={0.9} />
-      <Box p={[4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color="#26231f" rough={0.9} />
-      <Box p={[0, 1.75, -11]} s={[9.4, 3.5, 0.12]} color="#12403b" rough={0.85} />
+      <Box p={[-4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color={STORE_THEME.wall} rough={0.9} />
+      <Box p={[4.75, 1.75, -5.5]} s={[0.12, 3.5, 11]} color={STORE_THEME.wall} rough={0.9} />
+      <Box p={[0, 1.75, -11]} s={[9.4, 3.5, 0.12]} color={STORE_THEME.backWall} rough={0.85} />
       <Box p={[0, 0.07, -10.92]} s={[9.2, 0.14, 0.02]} color="#2a2723" rough={0.6} cast={false} />
 
       {/* exposed steel trusses, conduit and a dome camera */}

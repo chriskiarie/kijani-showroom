@@ -1,4 +1,4 @@
-import type { KitId } from "./kits";
+import type { KitId, KitTheme, RoomSign } from "./kits";
 import type { Product, Shop, Vec3, Zone } from "./shop";
 
 /**
@@ -16,6 +16,10 @@ export type RoomContent = {
   label: string;
   /** Short line under the name in the switcher. */
   blurb: string;
+  /** Optional colour overrides for this room (see KitTheme). */
+  theme?: Partial<KitTheme>;
+  /** Text on the shopfront sign. */
+  sign: Partial<RoomSign> & Pick<RoomSign, "text">;
   /** Glide shortcuts shown as the zone buttons. */
   zones: Zone[];
   /** Products that live in this room. */

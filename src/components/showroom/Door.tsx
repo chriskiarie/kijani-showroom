@@ -3,7 +3,9 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { shop } from "@/config/shop";
+import { rooms } from "@/config/rooms";
+
+const brass = rooms.showroom.theme.accent;
 import { smoothstep } from "@/lib/format";
 
 /**
@@ -61,15 +63,15 @@ export function GlassDoor({ open }: { open: React.RefObject<number> }) {
           <group position={[2.33, 0, 0.075]}>
             <mesh castShadow>
               <cylinderGeometry args={[0.018, 0.018, 0.46, 12]} />
-              <meshStandardMaterial color={shop.theme.brass} roughness={0.28} metalness={0.9} />
+              <meshStandardMaterial color={brass} roughness={0.28} metalness={0.9} />
             </mesh>
             <mesh position={[0, 0.2, -0.04]} rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.014, 0.014, 0.09, 10]} />
-              <meshStandardMaterial color={shop.theme.brass} roughness={0.28} metalness={0.9} />
+              <meshStandardMaterial color={brass} roughness={0.28} metalness={0.9} />
             </mesh>
             <mesh position={[0, -0.2, -0.04]} rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.014, 0.014, 0.09, 10]} />
-              <meshStandardMaterial color={shop.theme.brass} roughness={0.28} metalness={0.9} />
+              <meshStandardMaterial color={brass} roughness={0.28} metalness={0.9} />
             </mesh>
           </group>
         </group>
@@ -95,7 +97,7 @@ function DoorFrame() {
       {/* brass threshold */}
       <mesh position={[0, 0.012, 0.05]} receiveShadow>
         <boxGeometry args={[2.7, 0.024, 0.42]} />
-        <meshStandardMaterial color={shop.theme.brass} roughness={0.32} metalness={0.85} />
+        <meshStandardMaterial color={brass} roughness={0.32} metalness={0.85} />
       </mesh>
     </group>
   );

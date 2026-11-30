@@ -2,12 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { shop } from "@/config/shop";
+import { rooms } from "@/config/rooms";
 
 const stone = "#cfc3ae";
-const stucco = "#e7ddcd";
-const ink = "#2b2823";
-const bronze = "#8a6a3c";
+const { sign } = rooms.showroom;
+const { facade: stucco, ink, accentDeep: bronze } = rooms.showroom.theme;
 
 function drawSpaced(
   ctx: CanvasRenderingContext2D,
@@ -41,11 +40,11 @@ function useSignTexture() {
     ctx.fillStyle = "#f3eadc";
     ctx.font = "500 84px Georgia, 'Times New Roman', serif";
     ctx.textBaseline = "middle";
-    drawSpaced(ctx, shop.signText, 512, 105, 6);
+    drawSpaced(ctx, sign.text, 512, 105, 6);
 
     ctx.fillStyle = "#c08a52";
     ctx.font = "600 24px Arial, Helvetica, sans-serif";
-    drawSpaced(ctx, "NAIROBI   ·   EST. 2020", 512, 192, 5);
+    drawSpaced(ctx, sign.sub, 512, 192, 5);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;

@@ -1,5 +1,5 @@
 import { activeClient } from "./clients";
-import { kits, type Rect } from "./kits";
+import { kits, type KitTheme, type Rect, type RoomSign } from "./kits";
 import type { Vec3, Zone } from "./shop";
 
 export type { Rect };
@@ -29,6 +29,10 @@ export type RoomConfig = {
   walk: Rect[];
   /** Furniture, planters and other obstacles (player radius included). */
   blockers: Rect[];
+  /** Resolved colours (kit defaults plus client overrides). */
+  theme: KitTheme;
+  /** Resolved shopfront sign text. */
+  sign: RoomSign;
   /** Quick-glide shortcuts shown as the zone buttons. */
   zones: Zone[];
   /** Slugs of the products that live in this room. */
@@ -40,6 +44,8 @@ const built: RoomConfig[] = activeClient.rooms.map((room) => ({
   label: room.label,
   blurb: room.blurb,
   ...kits[room.kit],
+  theme: { ...kits[room.kit].theme, ...room.theme },
+  sign: { sub: "", wordmark: room.sign.text, ...room.sign },
   zones: room.zones,
   productSlugs: room.products.map((product) => product.slug),
 }));

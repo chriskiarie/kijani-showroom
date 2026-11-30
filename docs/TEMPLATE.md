@@ -21,8 +21,12 @@ One codebase, many clients. A client site is the shared engine plus one config f
 
 `validateClient()` runs during the build and lists every problem at once (duplicate slugs, missing zones, bad coordinates, model paths without a leading `/`), so a broken config fails the deploy.
 
+## Theming a room
+
+Each room can set `theme` (any of the colours above, partial is fine) and `sign` (`text`, `sub`, `wordmark`) in its client config. Unset colours fall back to the kit default. Site-wide colours come from `brand.theme`.
+
 ## Known limits (next steps)
 
 - `RoomId` is still the union `"showroom" | "store"`; a new client with other room ids needs it widened to `string` (Phase 2 follow-up).
-- Brand colours and 3D materials are not yet fully theme-driven (kit materials are still hard-coded per kit).
+- Per-room theme covers wall, backWall, facade, panel, ink, accent, accentDeep and the sign text/wordmark. Floors, furniture, plants and lighting are still kit-owned.
 - Products still carry their 3D placement (hotspot, model) in the config; the CSV import (Phase 3) will generate the data and place products into kit slots automatically.
