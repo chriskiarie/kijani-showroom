@@ -207,7 +207,7 @@ export function Scene({
       />
 
       <Suspense fallback={null} key={room.id}>
-        {room.id === "store" ? (
+        {room.kit === "clothing-store" ? (
           <StoreWorld
             doorOpen={doorOpen}
             showHotspots={showHotspots}
@@ -228,7 +228,7 @@ export function Scene({
           </>
         )}
 
-        {room.id === "store" || interiorStarted ? (
+        {room.kit === "clothing-store" || interiorStarted ? (
           <CatalogueFrames roomId={room.id} showHotspots={showHotspots} onOpen={onOpen} />
         ) : null}
 

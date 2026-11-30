@@ -37,6 +37,7 @@ const brand = {
       titleLine2: "straight from the CSV.",
       intro: "Every product, price and photo on this page came from one spreadsheet.",
     },
+    gallery: { eyebrow: "The collection, flat", title: "Three things, from a spreadsheet.", intro: "The same products, laid out flat for devices that cannot run the 3D room." },
     about: {
       ...shop.copy.about,
       title: "Small shop, quick setup.",

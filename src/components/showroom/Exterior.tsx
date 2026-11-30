@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { rooms } from "@/config/rooms";
+import { roomForKit } from "@/config/rooms";
 
 const stone = "#cfc3ae";
-const { sign } = rooms.showroom;
-const { facade: stucco, ink, accentDeep: bronze } = rooms.showroom.theme;
+const { sign, theme: boutiqueTheme } = roomForKit("boutique");
+const { facade: stucco, ink, accentDeep: bronze } = boutiqueTheme;
 
 function drawSpaced(
   ctx: CanvasRenderingContext2D,

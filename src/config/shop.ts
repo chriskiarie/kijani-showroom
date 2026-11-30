@@ -126,6 +126,13 @@ export const shop = {
         { value: "3", label: "Disciplines, one room" },
       ],
     },
+    /** Heading and intro on the flat gallery shown when 3D is not available. */
+    gallery: {
+      eyebrow: "The collection, flat",
+      title: "Four things worth living with.",
+      intro:
+        "The same pieces, photographed in the daylight of the studio. Open any one to read its story, or come and see the room in person.",
+    },
     visit: { eyebrow: "Visit", title: "Come and pick things up." },
     faq: {
       eyebrow: "Good to know",

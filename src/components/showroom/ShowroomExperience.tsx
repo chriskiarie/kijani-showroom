@@ -14,6 +14,7 @@ import {
 } from "react";
 import { shop } from "@/config/brand";
 import { allProducts, findProduct, inspectFocus } from "@/config/catalog";
+import type { KitId } from "@/config/kits";
 import { defaultRoom, roomList, rooms, type RoomId } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
@@ -33,8 +34,8 @@ const Scene = dynamic(() => import("./Scene").then((mod) => mod.Scene), {
 
 type Mode = "detecting" | "3d" | "fallback";
 
-const CAPTIONS: Record<RoomId, { index: string; title: string; body: string; cue: string }[]> = {
-  showroom: [
+const CAPTIONS: Record<KitId, { index: string; title: string; body: string; cue: string }[]> = {
+  boutique: [
     {
       index: "01 — Approach",
       title: "A room that asks you to slow down.",
@@ -48,7 +49,7 @@ const CAPTIONS: Record<RoomId, { index: string; title: string; body: string; cue
       cue: "Step inside",
     },
   ],
-  store: [
+  "clothing-store": [
     {
       index: "01 — Approach",
       title: "Sound on. Doors open.",
@@ -144,7 +145,8 @@ export function ShowroomExperience() {
   const [roomId, setRoomId] = useState<RoomId>(defaultRoom);
   const [roomLoading, setRoomLoading] = useState(false);
   const room = rooms[roomId];
-  const captions = CAPTIONS[roomId];
+  const isStore = room.kit === "clothing-store";
+  const captions = CAPTIONS[room.kit];
   const [capability, setCapability] = useState<Capability | null>(null);
   const [mode, setMode] = useState<Mode>("detecting");
   const [loaded, setLoaded] = useState(false);
@@ -184,11 +186,11 @@ export function ShowroomExperience() {
       shadows: !degraded,
       // Phones: cap the pixel ratio hard (it is the biggest GPU cost) and
       // use smaller shadow maps. Desktops keep the full-quality tier.
-      maxDpr: degraded ? 1 : touch ? (roomId === "store" ? 1.25 : 1.5) : roomId === "store" ? 1.5 : 2,
+      maxDpr: degraded ? 1 : touch ? (isStore ? 1.25 : 1.5) : isStore ? 1.5 : 2,
       antialias: !touch,
       shadowMap: degraded || touch ? 1024 : 2048,
     }),
-    [degraded, roomId, touch],
+    [degraded, isStore, touch],
   );
 
   /* ---------------------------------------------------------- capability */
@@ -612,8 +614,8 @@ export function ShowroomExperience() {
                       ? "Walking over"
                       : "Lighting the room"
                 }
-                title={roomId === "store" ? rooms.store.label : undefined}
-                mark={roomId === "showroom"}
+                title={isStore ? rooms[roomId].label : undefined}
+                mark={!isStore}
               />
             </Suspense>
           ) : null}

@@ -14,6 +14,10 @@ One codebase, many clients. A client site is the shared engine plus one config f
 
 ## Add a client
 
+Fastest: `npm run new-client -- <id> "<Shop Name>" [--kit boutique|clothing-store] [--city X]`. It writes the client config, registers it, creates `data/<id>/products.csv` with placeholder photos and runs the importer. Then edit the TODOs in the config, replace the CSV and photos, and set `NEXT_PUBLIC_CLIENT=<id>` on Vercel. Room ids are free-form strings. The boutique kit has 10 frame slots, the clothing store 6; the store's built-in garments stay in every store client.
+
+By hand:
+
 1. Copy `src/config/clients/demo.ts` to `src/config/clients/<id>.ts`.
 2. Fill in `brand` (name, contact, hours, theme colours), then each room: `kit`, `label`, `blurb`, `zones`, `products`.
 3. Register it in `src/config/clients/index.ts`.

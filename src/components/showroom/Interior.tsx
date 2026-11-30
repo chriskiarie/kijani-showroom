@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { rooms } from "@/config/rooms";
+import { roomForKit } from "@/config/rooms";
 
-const { wall: wallColor, ink, accent: brass } = rooms.showroom.theme;
+const { wall: wallColor, ink, accent: brass } = roomForKit("boutique").theme;
 
 export function Interior() {
   const maps = useTexture({

@@ -5,7 +5,7 @@ import type { Vec3, Zone } from "./shop";
 export type { Rect };
 
 /** Room ids come from the active client config ("showroom", "store" in the demo). */
-export type RoomId = "showroom" | "store";
+export type RoomId = string;
 
 export type RoomConfig = {
   id: RoomId;
@@ -58,3 +58,14 @@ export const rooms = Object.fromEntries(built.map((room) => [room.id, room])) as
 export const defaultRoom: RoomId = built[0].id;
 
 export type { Vec3 };
+
+/**
+ * Theme and sign of the first room built on a kit. Kit components call this
+ * instead of looking a room up by id, so any client's room ids work. A kit the
+ * client does not use falls back to the kit's own defaults.
+ */
+export function roomForKit(kit: KitId): { theme: KitTheme; sign: RoomSign } {
+  const room = built.find((r) => r.kit === kit);
+  if (room) return { theme: room.theme, sign: room.sign };
+  return { theme: kits[kit].theme, sign: { text: "", sub: "", wordmark: "" } };
+}

@@ -4,10 +4,11 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { rooms } from "@/config/rooms";
+import { findProduct } from "@/config/catalog";
+import { roomForKit } from "@/config/rooms";
 import { storeProducts } from "@/config/store";
 
-const { theme: STORE_THEME, sign: STORE_SIGN } = rooms.store;
+const { theme: STORE_THEME, sign: STORE_SIGN } = roomForKit("clothing-store");
 import { GlassDoor } from "./Door";
 import { GltfProp, Hotspot } from "./Products";
 
@@ -1566,7 +1567,7 @@ export function StoreWorld({
       <Interior />
       <GlassDoor open={doorOpen} />
       {showHotspots
-        ? storeProducts.map((product) => <Hotspot key={product.slug} product={product} onOpen={onOpen} />)
+        ? storeProducts.filter((product) => findProduct(product.slug)).map((product) => <Hotspot key={product.slug} product={product} onOpen={onOpen} />)
         : null}
     </group>
   );

@@ -23,13 +23,10 @@ export function FallbackGrid({
     <div className="fallback">
       <div className="fallback__head">
         <div>
-          <p className="eyebrow">The collection, flat</p>
-          <h2>Four things worth living with.</h2>
+          <p className="eyebrow">{shop.copy.gallery.eyebrow}</p>
+          <h2>{shop.copy.gallery.title}</h2>
         </div>
-        <p>
-          The same pieces, photographed in the daylight of the studio. Open any one to read its
-          story, or come and see the room in person.
-        </p>
+        <p>{shop.copy.gallery.intro}</p>
       </div>
 
       <div className="fallback__note">

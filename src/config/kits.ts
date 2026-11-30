@@ -134,15 +134,14 @@ const boutique: KitGeometry = {
 };
 
 const clothingStore: KitGeometry = {
+  // The wall displays at z -3.35 (jacket left, tee right) take the middle of each wall.
   frameSlots: [
-    { position: [-4.69, 2.6, -2.6], rotationY: Math.PI / 2 },
-    { position: [-4.69, 2.6, -4.0], rotationY: Math.PI / 2 },
     { position: [-4.69, 2.6, -5.4], rotationY: Math.PI / 2 },
     { position: [-4.69, 2.6, -6.8], rotationY: Math.PI / 2 },
-    { position: [4.69, 2.6, -2.6], rotationY: -Math.PI / 2 },
-    { position: [4.69, 2.6, -4.0], rotationY: -Math.PI / 2 },
+    { position: [-4.69, 2.6, -8.2], rotationY: Math.PI / 2 },
     { position: [4.69, 2.6, -5.4], rotationY: -Math.PI / 2 },
     { position: [4.69, 2.6, -6.8], rotationY: -Math.PI / 2 },
+    { position: [4.69, 2.6, -8.2], rotationY: -Math.PI / 2 },
   ],
   theme: {
     wall: "#26231f",
