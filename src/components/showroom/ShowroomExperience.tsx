@@ -18,7 +18,7 @@ import { defaultRoom, roomList, rooms, type RoomId } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
 import { ARROW_CODES, createInput, MOVE_CODES } from "./input";
-import { OPEN_PRODUCT_EVENT } from "./openProduct";
+import { OPEN_PRODUCT_EVENT, openProduct } from "./openProduct";
 import type { InspectTarget, Presence, ZoneRequest } from "./PlayerRig";
 import { ProductPanel } from "./ProductPanel";
 import { formatPrice } from "@/lib/format";
@@ -352,6 +352,14 @@ export function ShowroomExperience() {
   const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (dragRef.current?.id === event.pointerId) dragRef.current = null;
   };
+
+  /* ------------------------------------------- shared links: /?product=slug */
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("product");
+    if (!slug) return;
+    const timer = window.setTimeout(() => openProduct(slug), 600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   /* ------------------------------------------------------ cross-page opens */
   useEffect(() => {

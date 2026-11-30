@@ -40,6 +40,10 @@ Each room can set `theme` (any of the colours above, partial is fine) and `sign`
 
 Publishing stays with the developer: unzip, run `node scripts/import-catalogue.mjs <client> products.csv <room>`, commit. The page has no login because it cannot publish anything; a real save-to-site flow (accounts, a database, a deploy hook) is a later phase.
 
+## Selling on WhatsApp
+
+Every product panel and 2D card has an **Order on WhatsApp** button. It opens a chat with the client's number and a typed message: shop, product, price and a link `/?product=<slug>` that opens that product's panel for anyone who taps it. The number comes from `commerce.whatsapp` in the client config (falls back to `brand.whatsapp`); Kenyan `07…`/`01…` numbers are converted to `254…`. Set `NEXT_PUBLIC_SITE_URL` per client so the link points at their real domain.
+
 ## Page copy
 
 All headings and paragraphs on the 2D page live in `brand.copy` (hero, collection, about with stats, visit, FAQ intro, keywords, price range, area name). The about stat with value `"years"` is computed from `founded`. See the override block in `src/config/clients/sample.ts`.

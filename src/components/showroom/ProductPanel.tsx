@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { shop } from "@/config/brand";
+import { activeClient } from "@/config/clients";
+import { orderLink } from "@/lib/whatsapp";
 import { type Product } from "@/config/shop";
 import { formatPrice } from "@/lib/format";
 import { EnquiryForm } from "./EnquiryForm";
@@ -72,6 +74,8 @@ export function ProductPanel({
       restoreRef.current?.focus?.();
     };
   }, [product, onClose]);
+
+  const whatsappNumber = activeClient.commerce?.whatsapp ?? shop.whatsapp;
 
   if (!mounted || !product) return null;
 
@@ -154,7 +158,26 @@ export function ProductPanel({
           </dl>
 
           <div className="product-panel__actions">
-            <button type="button" className="btn btn--primary" onClick={revealForm}>
+            {whatsappNumber ? (
+              <a
+                className="btn btn--primary"
+                href={orderLink({
+                  number: whatsappNumber,
+                  product,
+                  shopName: product.shopName ?? shop.name,
+                  siteUrl: shop.siteUrl,
+                })}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Order on WhatsApp
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className={whatsappNumber ? "btn btn--ghost" : "btn btn--primary"}
+              onClick={revealForm}
+            >
               Enquire about this piece
             </button>
             {product.shopName ? null : (
