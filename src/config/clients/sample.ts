@@ -8,7 +8,43 @@ import rows from "./sample/showroom.json";
  * Regenerate the JSON with:
  *   node scripts/import-catalogue.mjs sample data/sample/products.csv
  */
-const brand = { ...shop, name: "Sample Shop", signText: "SAMPLE SHOP", products: [] as never[] };
+const brand = {
+  ...shop,
+  name: "Sample Shop",
+  signText: "SAMPLE SHOP",
+  legalName: "Sample Shop Limited",
+  shortName: "Sample",
+  description: "A sample client built from a spreadsheet to show how fast a new shop goes live.",
+  longDescription: "Sample Shop is a placeholder client. Replace this text, the contact details and the products with the real shop's own.",
+  metaTitle: "Sample Shop — a 3D showroom built from a spreadsheet",
+  metaDescription: "A sample 3D shop built from a CSV: walk in, look around, enquire.",
+  products: [] as never[],
+  copy: {
+    ...shop.copy,
+    keywords: ["sample shop", "3D showroom"],
+    priceRange: "KES 4,200–48,500",
+    hero: {
+      ...shop.copy.hero,
+      kickerTags: "Home · Furniture",
+      titleBefore: "A new shop,",
+      titleEmphasis: "built from",
+      titleAfter: "a spreadsheet.",
+      imageTag: "Your products, on your walls",
+    },
+    collection: {
+      ...shop.copy.collection,
+      titleLine1: "Three things,",
+      titleLine2: "straight from the CSV.",
+      intro: "Every product, price and photo on this page came from one spreadsheet.",
+    },
+    about: {
+      ...shop.copy.about,
+      title: "Small shop, quick setup.",
+      secondParagraph: "Replace this paragraph with the shop's own story.",
+      stats: [{ value: "3", label: "Products" }, { value: "years", label: "Years trading" }, { value: "1", label: "Room" }],
+    },
+  },
+};
 
 export const sampleClient: ClientConfig = {
   id: "sample",

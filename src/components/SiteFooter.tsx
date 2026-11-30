@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__top">
         <div>
-          <p className="eyebrow">Kijani House</p>
+          <p className="eyebrow">{shop.name}</p>
           <p className="site-footer__statement">{shop.strapline}</p>
         </div>
         <address>

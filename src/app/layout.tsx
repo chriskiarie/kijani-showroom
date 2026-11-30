@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   applicationName: shop.name,
   authors: [{ name: shop.name }],
   creator: shop.name,
-  keywords: ["Nairobi boutique", "Kenyan ceramics", "slow furniture", "Kijani House", "3D showroom"],
+  keywords: [...shop.copy.keywords],
   openGraph: {
     type: "website",
     locale: "en_KE",

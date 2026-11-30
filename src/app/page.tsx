@@ -20,12 +20,12 @@ const jsonLd = {
   telephone: shop.phone,
   email: shop.email,
   image: `${shop.siteUrl}/og.jpg`,
-  priceRange: "KES 4,200–48,500",
+  priceRange: shop.copy.priceRange,
   address: {
     "@type": "PostalAddress",
     streetAddress: shop.address.line1,
-    addressLocality: "Nairobi",
-    addressRegion: "Westlands",
+    addressLocality: shop.city,
+    addressRegion: shop.copy.area,
     addressCountry: "KE",
   },
   openingHoursSpecification: [
@@ -68,22 +68,21 @@ export default function Home() {
           <div className="hero__grid">
             <div className="hero__copy">
               <p className="hero__kicker">
-                <span>Nairobi · est. {shop.founded}</span>
-                <span>Ceramics · Textiles · Furniture</span>
+                <span>{shop.city} · est. {shop.founded}</span>
+                <span>{shop.copy.hero.kickerTags}</span>
               </p>
               <h1 className="display" id="hero-title">
-                Objects for <em>considered</em> living.
+                {shop.copy.hero.titleBefore} <em>{shop.copy.hero.titleEmphasis}</em> {shop.copy.hero.titleAfter}
               </h1>
               <p className="hero__lead">
-                {shop.description} Step inside the room below, or take your time with the collection
-                first.
+                {shop.description} {shop.copy.hero.leadExtra}
               </p>
               <div className="hero__actions">
                 <a className="btn btn--primary" href="#showroom-experience">
-                  Enter the showroom <span className="btn__arrow" aria-hidden="true">→</span>
+                  {shop.copy.hero.primaryCta} <span className="btn__arrow" aria-hidden="true">→</span>
                 </a>
                 <a className="btn btn--ghost" href="#collection">
-                  Browse the collection
+                  {shop.copy.hero.secondaryCta}
                 </a>
               </div>
             </div>
@@ -98,8 +97,8 @@ export default function Home() {
                 decoding="async"
               />
               <figcaption>
-                <span className="hero__media-tag">The room, at four in the afternoon</span>
-                <span>Westlands</span>
+                <span className="hero__media-tag">{shop.copy.hero.imageTag}</span>
+                <span>{shop.copy.area}</span>
               </figcaption>
             </figure>
           </div>
@@ -107,7 +106,7 @@ export default function Home() {
           <div className="hero__scroll">
             <span>
               <i className="hero__scroll-line" aria-hidden="true" />
-              Scroll to the showroom
+              {shop.copy.hero.scrollLabel}
             </span>
             <span>{shop.address.line1} · {shop.address.line2}</span>
           </div>
@@ -121,17 +120,14 @@ export default function Home() {
           <div className="section__inner">
             <div className="section__head">
               <div>
-                <p className="eyebrow">The collection</p>
+                <p className="eyebrow">{shop.copy.collection.eyebrow}</p>
                 <h2 id="collection-title">
-                  Four things,
+                  {shop.copy.collection.titleLine1}
                   <br />
-                  made to be kept.
+                  {shop.copy.collection.titleLine2}
                 </h2>
               </div>
-              <p>
-                Each piece is chosen for how it ages: stoneware that softens, brass that darkens,
-                wool that holds the light. Prices include a conversation about delivery in Nairobi.
-              </p>
+              <p>{shop.copy.collection.intro}</p>
             </div>
 
             <div className="product-grid">
@@ -160,27 +156,17 @@ export default function Home() {
             </figure>
 
             <div className="about__copy">
-              <p className="eyebrow">The shop</p>
-              <h2 id="about-title">A small room, slowly assembled.</h2>
+              <p className="eyebrow">{shop.copy.about.eyebrow}</p>
+              <h2 id="about-title">{shop.copy.about.title}</h2>
               <p>{shop.longDescription}</p>
-              <p>
-                We open five days a week and keep the kettle on. If you are choosing something for a
-                particular corner, bring the measurements — or a photograph. We would rather find
-                the right thing than sell you the nearest one.
-              </p>
+              <p>{shop.copy.about.secondParagraph}</p>
               <dl className="about__stats">
-                <div>
-                  <dt>14</dt>
-                  <dd>Makers &amp; studios</dd>
-                </div>
-                <div>
-                  <dt>{new Date().getFullYear() - shop.founded}</dt>
-                  <dd>Years in Westlands</dd>
-                </div>
-                <div>
-                  <dt>3</dt>
-                  <dd>Disciplines, one room</dd>
-                </div>
+                {shop.copy.about.stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.value === "years" ? new Date().getFullYear() - shop.founded : stat.value}</dt>
+                    <dd>{stat.label}</dd>
+                  </div>
+                ))}
               </dl>
             </div>
           </div>
@@ -190,8 +176,8 @@ export default function Home() {
         <section className="section visit" id="visit" aria-labelledby="visit-title">
           <div className="section__inner visit__grid">
             <div className="visit__info">
-              <p className="eyebrow">Visit</p>
-              <h2 id="visit-title">Come and pick things up.</h2>
+              <p className="eyebrow">{shop.copy.visit.eyebrow}</p>
+              <h2 id="visit-title">{shop.copy.visit.title}</h2>
               <p>{shop.appointmentNote}</p>
 
               <div className="visit__details">
@@ -249,13 +235,10 @@ export default function Home() {
           <div className="section__inner">
             <div className="section__head">
               <div>
-                <p className="eyebrow">Good to know</p>
-                <h2 id="faq-title">Questions, answered plainly.</h2>
+                <p className="eyebrow">{shop.copy.faq.eyebrow}</p>
+                <h2 id="faq-title">{shop.copy.faq.title}</h2>
               </div>
-              <p>
-                Delivery, care, and how to see a piece in person. Anything else, write to us — a
-                person replies, not a bot.
-              </p>
+              <p>{shop.copy.faq.intro}</p>
             </div>
 
             <div className="faq__list">

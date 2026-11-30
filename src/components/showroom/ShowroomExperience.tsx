@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { shop } from "@/config/brand";
 import { allProducts, findProduct, inspectFocus } from "@/config/catalog";
 import { defaultRoom, roomList, rooms, type RoomId } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
@@ -408,7 +409,7 @@ export function ShowroomExperience() {
       aria-labelledby="showroom-heading"
     >
       <h2 id="showroom-heading" className="sr-only">
-        The Kijani House 3D showroom
+        The {shop.name} 3D showroom
       </h2>
 
       <div className="experience__track">

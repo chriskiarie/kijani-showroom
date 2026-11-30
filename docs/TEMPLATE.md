@@ -34,6 +34,10 @@ Each room can set `theme` (any of the colours above, partial is fine) and `sign`
 
 `src/config/clients/sample.ts` is a whole client built this way. Build it with `NEXT_PUBLIC_CLIENT=sample npm run build`.
 
+## Page copy
+
+All headings and paragraphs on the 2D page live in `brand.copy` (hero, collection, about with stats, visit, FAQ intro, keywords, price range, area name). The about stat with value `"years"` is computed from `founded`. See the override block in `src/config/clients/sample.ts`.
+
 ## Known limits (next steps)
 
 - `RoomId` is still the union `"showroom" | "store"`; a new client with other room ids needs it widened to `string` (Phase 2 follow-up).

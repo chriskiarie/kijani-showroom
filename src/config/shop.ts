@@ -89,6 +89,51 @@ export const shop = {
     { days: "Saturday", time: "10:00 – 16:00" },
     { days: "Sunday & public holidays", time: "Closed" },
   ],
+  /** Page copy that used to be written into the components. Edit per client. */
+  copy: {
+    /** Search keywords for the page metadata. */
+    keywords: ["Nairobi boutique", "Kenyan ceramics", "slow furniture", "Kijani House", "3D showroom"],
+    /** Neighbourhood, used in structured data and captions. */
+    area: "Westlands",
+    /** Price range string for structured data. */
+    priceRange: "KES 4,200–48,500",
+    hero: {
+      kickerTags: "Ceramics · Textiles · Furniture",
+      titleBefore: "Objects for",
+      titleEmphasis: "considered",
+      titleAfter: "living.",
+      leadExtra: "Step inside the room below, or take your time with the collection first.",
+      primaryCta: "Enter the showroom",
+      secondaryCta: "Browse the collection",
+      imageTag: "The room, at four in the afternoon",
+      scrollLabel: "Scroll to the showroom",
+    },
+    collection: {
+      eyebrow: "The collection",
+      titleLine1: "Four things,",
+      titleLine2: "made to be kept.",
+      intro:
+        "Each piece is chosen for how it ages: stoneware that softens, brass that darkens, wool that holds the light. Prices include a conversation about delivery in Nairobi.",
+    },
+    about: {
+      eyebrow: "The shop",
+      title: "A small room, slowly assembled.",
+      secondParagraph:
+        "We open five days a week and keep the kettle on. If you are choosing something for a particular corner, bring the measurements — or a photograph. We would rather find the right thing than sell you the nearest one.",
+      stats: [
+        { value: "14", label: "Makers & studios" },
+        { value: "years", label: "Years in Westlands" },
+        { value: "3", label: "Disciplines, one room" },
+      ],
+    },
+    visit: { eyebrow: "Visit", title: "Come and pick things up." },
+    faq: {
+      eyebrow: "Good to know",
+      title: "Questions, answered plainly.",
+      intro:
+        "Delivery, care, and how to see a piece in person. Anything else, write to us — a person replies, not a bot.",
+    },
+  },
   appointmentNote: "Private viewings are welcome before opening hours. Ask us for a time.",
   metaTitle: "Kijani House — Objects for considered living",
   metaDescription:
