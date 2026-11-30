@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { shop } from "@/config/shop";
+import { shop } from "@/config/brand";
 
 export function SiteFooter() {
   return (

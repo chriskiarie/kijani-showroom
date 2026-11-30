@@ -1,6 +1,6 @@
 "use client";
 
-import { shop } from "@/config/shop";
+import { shop } from "@/config/brand";
 
 export function ShowroomLoader({
   progress,

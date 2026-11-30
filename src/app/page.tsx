@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { EnquiryForm } from "@/components/showroom/EnquiryForm";
 import { ProductCard } from "@/components/showroom/ProductCard";
 import { ShowroomExperience } from "@/components/showroom/ShowroomExperience";
-import { shop } from "@/config/shop";
+import { shop } from "@/config/brand";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -52,8 +52,8 @@ const jsonLd = {
 };
 
 export default function Home() {
-  const heroImage = shop.products[1].images[1];
-  const aboutImage = shop.products[3].images[1];
+  const heroImage = shop.products[1]?.images[1] ?? shop.products[0].images[0];
+  const aboutImage = shop.products[3]?.images[1] ?? shop.products[0].images[0];
 
   return (
     <>

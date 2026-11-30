@@ -36,7 +36,17 @@ export type RoomSign = {
   wordmark: string;
 };
 
+/** A spot where a data-driven product hangs: a framed photo on a wall. */
+export type FrameSlot = {
+  /** Centre of the frame, on the wall surface. */
+  position: [number, number, number];
+  /** Facing direction: 0 faces +z, PI/2 faces +x, -PI/2 faces -x. */
+  rotationY: number;
+};
+
 export type KitGeometry = {
+  /** Wall slots for products that have no 3D model (see CSV import). */
+  frameSlots: FrameSlot[];
   /** First-person start: standing in the street, looking at the shopfront. */
   spawn: { x: number; z: number; yaw: number };
   /** Eye height in metres. */
@@ -56,6 +66,19 @@ export type KitGeometry = {
 };
 
 const boutique: KitGeometry = {
+  frameSlots: [
+    { position: [-4.46, 1.75, -3.2], rotationY: Math.PI / 2 },
+    { position: [-4.46, 1.75, -4.4], rotationY: Math.PI / 2 },
+    { position: [-4.46, 1.75, -5.6], rotationY: Math.PI / 2 },
+    { position: [-4.46, 1.75, -6.8], rotationY: Math.PI / 2 },
+    { position: [4.46, 1.75, -3.2], rotationY: -Math.PI / 2 },
+    { position: [4.46, 1.75, -4.4], rotationY: -Math.PI / 2 },
+    { position: [4.46, 1.75, -5.6], rotationY: -Math.PI / 2 },
+    { position: [4.46, 1.75, -6.8], rotationY: -Math.PI / 2 },
+    { position: [-1.8, 1.75, -9.6], rotationY: 0 },
+    { position: [0, 1.75, -9.6], rotationY: 0 },
+    { position: [1.8, 1.75, -9.6], rotationY: 0 },
+  ],
   theme: {
     wall: "#e0d2bc",
     backWall: "#e0d2bc",
@@ -111,6 +134,16 @@ const boutique: KitGeometry = {
 };
 
 const clothingStore: KitGeometry = {
+  frameSlots: [
+    { position: [-4.69, 2.6, -2.6], rotationY: Math.PI / 2 },
+    { position: [-4.69, 2.6, -4.0], rotationY: Math.PI / 2 },
+    { position: [-4.69, 2.6, -5.4], rotationY: Math.PI / 2 },
+    { position: [-4.69, 2.6, -6.8], rotationY: Math.PI / 2 },
+    { position: [4.69, 2.6, -2.6], rotationY: -Math.PI / 2 },
+    { position: [4.69, 2.6, -4.0], rotationY: -Math.PI / 2 },
+    { position: [4.69, 2.6, -5.4], rotationY: -Math.PI / 2 },
+    { position: [4.69, 2.6, -6.8], rotationY: -Math.PI / 2 },
+  ],
   theme: {
     wall: "#26231f",
     backWall: "#12403b",

@@ -38,6 +38,8 @@ export type Product = {
   model:
     | { kind: "gltf"; src: string; height: number; y: number; rotation?: Vec3 }
     | { kind: "pouf"; height: number; y: number }
+    /** Data-driven product: a framed photo on one of the kit's wall slots. */
+    | { kind: "frame"; slot: number }
     | { kind: "procedural"; shape: ProceduralShape; height: number; y: number };
   /** Optional CMS shape for a later Sanity migration. */
   sanity?: {
@@ -367,4 +369,19 @@ export const shop = {
   ] satisfies Credit[],
 } as const;
 
-export type Shop = typeof shop;
+type Widen<T> = T extends string
+  ? string
+  : T extends number
+    ? number
+    : T extends boolean
+      ? boolean
+      : T extends readonly [number, number, number]
+        ? Vec3
+        : T extends readonly (infer U)[]
+          ? readonly Widen<U>[]
+          : T extends object
+            ? { readonly [K in keyof T]: Widen<T[K]> }
+            : T;
+
+/** The shape of a client's brand block (the demo's literals widened to plain types). */
+export type Shop = Widen<typeof shop>;

@@ -1,5 +1,5 @@
 import { activeClient } from "./clients";
-import { kits, type KitTheme, type Rect, type RoomSign } from "./kits";
+import { kits, type KitId, type KitTheme, type Rect, type RoomSign } from "./kits";
 import type { Vec3, Zone } from "./shop";
 
 export type { Rect };
@@ -9,6 +9,8 @@ export type RoomId = "showroom" | "store";
 
 export type RoomConfig = {
   id: RoomId;
+  /** Which kit the room is built on. */
+  kit: KitId;
   label: string;
   /** Short line for the room switcher. */
   blurb: string;
@@ -44,6 +46,7 @@ const built: RoomConfig[] = activeClient.rooms.map((room) => ({
   label: room.label,
   blurb: room.blurb,
   ...kits[room.kit],
+  kit: room.kit,
   theme: { ...kits[room.kit].theme, ...room.theme },
   sign: { sub: "", wordmark: room.sign.text, ...room.sign },
   zones: room.zones,

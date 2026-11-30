@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "sample-vase",
+    "name": "Sample Vase",
+    "category": "Ceramics",
+    "price": 6800,
+    "description": "A pale ceramic vase.",
+    "story": "Thrown by hand in Nairobi.",
+    "materials": "Stoneware",
+    "dimensions": "H 32 cm",
+    "leadTime": "2 weeks",
+    "image": {
+      "src": "/clients/sample/sample-vase.webp",
+      "alt": "A pale vase",
+      "width": 1100,
+      "height": 1100,
+      "credit": "Kijani House",
+      "licence": "Supplied by client"
+    }
+  },
+  {
+    "slug": "sample-chair",
+    "name": "Sample Chair",
+    "category": "Furniture",
+    "price": 48500,
+    "description": "A low lounge chair.",
+    "story": "A low lounge chair.",
+    "materials": "Ash and linen",
+    "dimensions": "W 78 cm",
+    "leadTime": "6 weeks",
+    "image": {
+      "src": "/clients/sample/sample-chair.webp",
+      "alt": "A lounge chair",
+      "width": 1100,
+      "height": 1100,
+      "credit": "Kijani House",
+      "licence": "Supplied by client"
+    }
+  },
+  {
+    "slug": "sample-candles",
+    "name": "Candle Pair, small",
+    "category": "Home",
+    "price": 4200,
+    "description": "Two sculpted candles, with a \"soft\" scent.",
+    "story": "Two sculpted candles, with a \"soft\" scent.",
+    "materials": "Soy wax",
+    "dimensions": "H 9 cm",
+    "leadTime": "In store",
+    "image": {
+      "src": "/clients/sample/sample-candles.webp",
+      "alt": "Two candles",
+      "width": 1100,
+      "height": 1100,
+      "credit": "Kijani House",
+      "licence": "Supplied by client"
+    }
+  }
+]

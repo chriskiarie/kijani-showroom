@@ -1,0 +1,4 @@
+slug,name,category,price,description,story,materials,dimensions,leadTime,image,imageAlt,credit,licence
+sample-vase,Sample Vase,Ceramics,"6,800","A pale ceramic vase.","Thrown by hand in Nairobi.",Stoneware,H 32 cm,2 weeks,../../public/images/products/nyota-vase-1.webp,A pale vase,Kijani House,Supplied by client
+sample-chair,Sample Chair,Furniture,48500,"A low lounge chair.",,Ash and linen,W 78 cm,6 weeks,../../public/images/products/mara-chair-1.webp,A lounge chair,Kijani House,Supplied by client
+"sample-candles","Candle Pair, small",Home,4200,"Two sculpted candles, with a ""soft"" scent.",,Soy wax,H 9 cm,In store,../../public/images/products/ember-candles-1.webp,Two candles,Kijani House,Supplied by client

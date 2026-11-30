@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { shop, type Product } from "@/config/shop";
+import { shop } from "@/config/brand";
+import { type Product } from "@/config/shop";
 import { formatPrice } from "@/lib/format";
 import { EnquiryForm } from "./EnquiryForm";
 

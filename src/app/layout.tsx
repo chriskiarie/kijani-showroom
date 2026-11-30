@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties } from "react";
-import { shop } from "@/config/shop";
+import { shop } from "@/config/brand";
 import "./globals.css";
 
 const display = localFont({

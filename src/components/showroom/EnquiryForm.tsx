@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { allProducts } from "@/config/catalog";
-import { shop } from "@/config/shop";
+import { shop } from "@/config/brand";
 import { EMAIL_RE, sendEnquiry, type SendResult } from "@/lib/enquiry";
 
 type Status = "idle" | "sending" | SendResult;

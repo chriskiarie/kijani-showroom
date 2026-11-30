@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { Html, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { shop, type Product } from "@/config/shop";
+import { findProduct } from "@/config/catalog";
+import type { Product } from "@/config/shop";
 
 /**
  * GLB props arrive with PBR extensions (KHR_materials_specular and friends)
@@ -174,20 +175,21 @@ export function Products({
   showHotspots: boolean;
   onOpen: (slug: string) => void;
 }) {
-  const vase = shop.products.find((p) => p.slug === "nyota-vase")!;
-  const chair = shop.products.find((p) => p.slug === "mara-chair")!;
-  const candles = shop.products.find((p) => p.slug === "ember-candles")!;
-  const pouf = shop.products.find((p) => p.slug === "loom-pouf")!;
+  const vase = findProduct("nyota-vase");
+  const chair = findProduct("mara-chair");
+  const candles = findProduct("ember-candles");
+  const pouf = findProduct("loom-pouf");
+  // Hand-placed demo pieces exist only when the active client has them.
 
   return (
     <group>
       {showHotspots
-        ? [vase, chair, candles, pouf].map((product) => (
+        ? [vase, chair, candles, pouf].flatMap((product) => (product ? [product] : [])).map((product) => (
             <Hotspot key={product.slug} product={product} onOpen={onOpen} />
           ))
         : null}
 
-      {vase.model.kind === "gltf" ? (
+      {vase?.model.kind === "gltf" ? (
         <Suspense fallback={null}>
           <GltfProp
             src={vase.model.src}
@@ -198,7 +200,7 @@ export function Products({
         </Suspense>
       ) : null}
 
-      {chair.model.kind === "gltf" ? (
+      {chair?.model.kind === "gltf" ? (
         <Suspense fallback={null}>
           <GltfProp
             src={chair.model.src}
@@ -209,7 +211,7 @@ export function Products({
         </Suspense>
       ) : null}
 
-      {candles.model.kind === "gltf" ? (
+      {candles?.model.kind === "gltf" ? (
         <Suspense fallback={null}>
           <GltfProp
             src={candles.model.src}

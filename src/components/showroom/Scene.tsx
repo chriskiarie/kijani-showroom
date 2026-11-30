@@ -1,5 +1,6 @@
 "use client";
 
+import { CatalogueFrames } from "./CatalogueFrames";
 import { lazy, Suspense, useEffect, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, useProgress } from "@react-three/drei";
@@ -226,6 +227,10 @@ export function Scene({
             ) : null}
           </>
         )}
+
+        {room.id === "store" || interiorStarted ? (
+          <CatalogueFrames roomId={room.id} showHotspots={showHotspots} onOpen={onOpen} />
+        ) : null}
 
         <FirstFrame onReady={onReady} />
       </Suspense>

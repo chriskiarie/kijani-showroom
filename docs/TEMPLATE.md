@@ -25,6 +25,15 @@ One codebase, many clients. A client site is the shared engine plus one config f
 
 Each room can set `theme` (any of the colours above, partial is fine) and `sign` (`text`, `sub`, `wordmark`) in its client config. Unset colours fall back to the kit default. Site-wide colours come from `brand.theme`.
 
+## Import products from a spreadsheet
+
+1. Fill a CSV with the columns: `slug,name,category,price,description,story,materials,dimensions,leadTime,image,imageAlt,credit,licence`. `image` is a path relative to the CSV. See `data/sample/products.csv`.
+2. Run `node scripts/import-catalogue.mjs <client-id> <products.csv> [room-id]`. It checks every row (empty fields, bad slug, bad price, duplicates, missing image, image over 400 KB after compression) and lists all problems at once.
+3. It writes `src/config/clients/<client-id>/<room-id>.json` and optimised images to `public/clients/<client-id>/`.
+4. In the client file, use `productsFromCatalogue(rows, kit, brand.name)`. Products are hung on the kit's wall slots (`frameSlots`) in CSV order. A room with more products than slots fails the build and says how many to move.
+
+`src/config/clients/sample.ts` is a whole client built this way. Build it with `NEXT_PUBLIC_CLIENT=sample npm run build`.
+
 ## Known limits (next steps)
 
 - `RoomId` is still the union `"showroom" | "store"`; a new client with other room ids needs it widened to `string` (Phase 2 follow-up).
