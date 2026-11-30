@@ -34,6 +34,12 @@ Each room can set `theme` (any of the colours above, partial is fine) and `sign`
 
 `src/config/clients/sample.ts` is a whole client built this way. Build it with `NEXT_PUBLIC_CLIENT=sample npm run build`.
 
+## Catalogue editor (/admin)
+
+`/admin` is a browser-only editor for the active client's products (not linked from the site, `noindex`, and the site already disallows crawlers). The client can edit names, prices, text, reorder wall slots, add or replace photos (shrunk to webp in the browser, max 400 KB) or load their own CSV. It validates with the same rules as the importer and downloads a zip: `products.csv` plus `images/`. Drafts are kept in the browser's local storage.
+
+Publishing stays with the developer: unzip, run `node scripts/import-catalogue.mjs <client> products.csv <room>`, commit. The page has no login because it cannot publish anything; a real save-to-site flow (accounts, a database, a deploy hook) is a later phase.
+
 ## Page copy
 
 All headings and paragraphs on the 2D page live in `brand.copy` (hero, collection, about with stats, visit, FAQ intro, keywords, price range, area name). The about stat with value `"years"` is computed from `founded`. See the override block in `src/config/clients/sample.ts`.
