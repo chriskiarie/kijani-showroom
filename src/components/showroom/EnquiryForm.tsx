@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { allProducts } from "@/config/catalog";
 import { shop } from "@/config/brand";
+import { track } from "@/lib/analytics";
 import { EMAIL_RE, sendEnquiry, type SendResult } from "@/lib/enquiry";
 
 type Status = "idle" | "sending" | SendResult;
@@ -61,6 +62,7 @@ export function EnquiryForm({ interest, subject, compact = false, onDone }: Prop
     });
     setStatus(result);
     if (result === "sent") {
+      track("enquiry_sent", chosenInterest ? { interest: chosenInterest } : undefined);
       form.reset();
       onDone?.();
     }

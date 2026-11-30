@@ -44,6 +44,12 @@ Publishing stays with the developer: unzip, run `node scripts/import-catalogue.m
 
 Every product panel and 2D card has an **Order on WhatsApp** button. It opens a chat with the client's number and a typed message: shop, product, price and a link `/?product=<slug>` that opens that product's panel for anyone who taps it. The number comes from `commerce.whatsapp` in the client config (falls back to `brand.whatsapp`); Kenyan `07…`/`01…` numbers are converted to `254…`. Set `NEXT_PUBLIC_SITE_URL` per client so the link points at their real domain.
 
+## Analytics
+
+Privacy-friendly and cookie-free, so no consent banner is needed. Set per client in the environment: `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` (and `NEXT_PUBLIC_PLAUSIBLE_SRC` if self-hosted) or `NEXT_PUBLIC_UMAMI_ID` (and `NEXT_PUBLIC_UMAMI_SRC`). With neither set nothing loads and nothing is sent.
+
+Events (`src/lib/analytics.ts`): `mode_detected` (3d or 2d), `room_switch`, `product_view`, `whatsapp_click` (panel or card), `enquiry_sent`. They carry a product slug or room id only, never names, emails or phone numbers. Page views come from the provider's script. In Plausible, add each event name as a goal to see it in the dashboard.
+
 ## Page copy
 
 All headings and paragraphs on the 2D page live in `brand.copy` (hero, collection, about with stats, visit, FAQ intro, keywords, price range, area name). The about stat with value `"years"` is computed from `founded`. See the override block in `src/config/clients/sample.ts`.

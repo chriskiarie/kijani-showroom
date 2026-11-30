@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { shop } from "@/config/brand";
 import { activeClient } from "@/config/clients";
+import { track } from "@/lib/analytics";
 import { orderLink } from "@/lib/whatsapp";
 import { type Product } from "@/config/shop";
 import { formatPrice } from "@/lib/format";
@@ -30,6 +31,7 @@ export function ProductPanel({
 
   // Reset the secondary state whenever a different piece opens.
   useEffect(() => {
+    if (product) track("product_view", { slug: product.slug });
     setShowForm(false);
     if (panelRef.current) panelRef.current.scrollTop = 0;
   }, [product?.slug]);
@@ -169,6 +171,7 @@ export function ProductPanel({
                 })}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => track("whatsapp_click", { slug: product.slug, from: "panel" })}
               >
                 Order on WhatsApp
               </a>

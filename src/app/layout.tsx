@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties } from "react";
+import { Analytics } from "@/components/Analytics";
 import { shop } from "@/config/brand";
 import "./globals.css";
 
@@ -83,7 +84,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
-      <body style={themeVars}>{children}</body>
+      <body style={themeVars}>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

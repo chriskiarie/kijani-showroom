@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/format";
 import type { Product } from "@/config/shop";
 import { shop } from "@/config/brand";
 import { activeClient } from "@/config/clients";
+import { track } from "@/lib/analytics";
 import { orderLink } from "@/lib/whatsapp";
 import { openProduct } from "./openProduct";
 
@@ -43,6 +44,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
             href={orderLink({ number, product, shopName: shop.name, siteUrl: shop.siteUrl })}
             target="_blank"
             rel="noreferrer"
+            onClick={() => track("whatsapp_click", { slug: product.slug, from: "card" })}
           >
             Order on WhatsApp
           </a>

@@ -18,6 +18,7 @@ import { defaultRoom, roomList, rooms, type RoomId } from "@/config/rooms";
 import { detectCapability, shouldUse3D, type Capability } from "@/lib/capability";
 import { FallbackGrid } from "./FallbackGrid";
 import { ARROW_CODES, createInput, MOVE_CODES } from "./input";
+import { track } from "@/lib/analytics";
 import { OPEN_PRODUCT_EVENT, openProduct } from "./openProduct";
 import type { InspectTarget, Presence, ZoneRequest } from "./PlayerRig";
 import { ProductPanel } from "./ProductPanel";
@@ -195,6 +196,7 @@ export function ShowroomExperience() {
     const result = detectCapability();
     setCapability(result);
     setMode(shouldUse3D(result) ? "3d" : "fallback");
+    track("mode_detected", { mode: shouldUse3D(result) ? "3d" : "2d" });
     setTouch(window.matchMedia("(pointer: coarse)").matches);
   }, []);
 
@@ -400,6 +402,7 @@ export function ShowroomExperience() {
     input.current.joy = { x: 0, y: 0 };
     setRoomLoading(true);
     setRoomId(next);
+    track("room_switch", { room: next });
   };
 
   const goToZone = (index: number) => {
