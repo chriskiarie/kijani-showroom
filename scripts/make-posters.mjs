@@ -38,6 +38,31 @@ const posters = {
     <text x="66" y="200" font-size="26" letter-spacing="8">MTAANI SUPPLY CO.</text></g>`,
 };
 
+// Wide (4:3) centre piece: layered hills, acacia and low sun.
+const WIDE = { w: 1200, h: 900 };
+const wide = {
+  "poster-savanna": `
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9c9a0"/><stop offset="1" stop-color="#f1ebde"/></linearGradient></defs>
+    <rect width="${WIDE.w}" height="${WIDE.h}" fill="url(#sky)"/>
+    <circle cx="820" cy="400" r="150" fill="#c4572f"/>
+    <path d="M0 560Q250 470 520 540T1200 520V900H0Z" fill="#b28a4a"/>
+    <path d="M0 640Q300 560 600 630T1200 610V900H0Z" fill="#2f5a50"/>
+    <path d="M0 740Q320 670 640 730T1200 710V900H0Z" fill="#1f3d38"/>
+    <g fill="#14110e">
+      <path d="M296 700L300 548Q285 520 250 500L262 496Q292 512 304 536Q320 512 352 496L360 502Q326 520 312 552L316 700Z"/>
+      <path d="M120 505Q130 455 230 448Q300 420 380 448Q480 455 490 505Q430 482 300 486Q180 482 120 505Z"/>
+      <path d="M170 470Q240 440 300 448Q380 436 440 470Q380 458 300 462Q230 458 170 470Z"/>
+    </g>
+    <g fill="#e9c9a0" font-family="Georgia, serif"><text x="64" y="840" font-size="54" font-style="italic">Mtaani, at dusk</text></g>`,
+};
+
+for (const [name, body] of Object.entries(wide)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDE.w}" height="${WIDE.h}" viewBox="0 0 ${WIDE.w} ${WIDE.h}">${body}</svg>`;
+  await sharp(Buffer.from(svg)).webp({ quality: 82 }).toFile(`public/posters/${name}.webp`);
+  console.log("wrote", name);
+}
+
 for (const [name, body] of Object.entries(posters)) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${body}</svg>`;
   await sharp(Buffer.from(svg)).webp({ quality: 82 }).toFile(`public/posters/${name}.webp`);

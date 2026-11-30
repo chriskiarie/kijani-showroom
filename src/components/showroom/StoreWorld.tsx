@@ -206,7 +206,7 @@ function PosterFrame({
 const WALL_ART = [
   { src: "/posters/poster-sun.webp", x: -3.35, y: 1.95, w: 1.05, h: 1.05, r: 0.02 },
   { src: "/posters/poster-arch.webp", x: -1.95, y: 2.15, w: 1.05, h: 1.05, r: -0.015 },
-  { src: "/posters/heart-africa.webp", x: -0.3, y: 2.05, w: 1.5, h: 1.125, r: 0 },
+  { src: "/posters/poster-savanna.webp", x: -0.3, y: 2.05, w: 1.5, h: 1.125, r: 0 },
   { src: "/posters/poster-grid.webp", x: 1.35, y: 2.15, w: 1.05, h: 1.05, r: 0.015 },
   { src: "/posters/poster-wave.webp", x: 2.75, y: 1.95, w: 1.05, h: 1.05, r: -0.02 },
 ];
