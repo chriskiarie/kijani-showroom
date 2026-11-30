@@ -50,6 +50,10 @@ Privacy-friendly and cookie-free, so no consent banner is needed. Set per client
 
 Events (`src/lib/analytics.ts`): `mode_detected` (3d or 2d), `room_switch`, `product_view`, `whatsapp_click` (panel or card), `enquiry_sent`. They carry a product slug or room id only, never names, emails or phone numbers. Page views come from the provider's script. In Plausible, add each event name as a goal to see it in the dashboard.
 
+## Asset ledger
+
+Every file in `public/` must have an entry in `assets-ledger.json` (creator, licence, source). `npm run check:assets` runs automatically before each build and fails on unlisted files, licences outside the allow-list (CC0, CC BY 3.0, Pexels, OFL, Original, Owner-supplied) and stale entries. Client photos are covered by the `public/clients/` entry; the contract makes the client warrant those rights. Before a public launch run `npm run check:assets -- --launch`.
+
 ## Page copy
 
 All headings and paragraphs on the 2D page live in `brand.copy` (hero, collection, about with stats, visit, FAQ intro, keywords, price range, area name). The about stat with value `"years"` is computed from `founded`. See the override block in `src/config/clients/sample.ts`.
