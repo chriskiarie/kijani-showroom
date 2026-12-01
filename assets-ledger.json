@@ -195,6 +195,34 @@
       "licence": "Owner-supplied",
       "source": "client intake",
       "demoOnly": false
+    },
+    {
+      "path": "public/product/demo-store.webp",
+      "what": "Screenshot of the demo clothing store (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/product/demo-boutique.webp",
+      "what": "Screenshot of the demo boutique (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/product/demo-phone.webp",
+      "what": "Phone screenshot of the demo boutique (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/og-product.jpg",
+      "what": "RX Engine share image (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
     }
   ]
 }

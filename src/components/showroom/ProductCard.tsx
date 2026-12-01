@@ -2,15 +2,11 @@
 
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/config/shop";
-import { shop } from "@/config/brand";
-import { activeClient } from "@/config/clients";
-import { track } from "@/lib/analytics";
-import { orderLink } from "@/lib/whatsapp";
+import { OrderOnWhatsApp } from "./OrderOnWhatsApp";
 import { openProduct } from "./openProduct";
 
 export function ProductCard({ product, index }: { product: Product; index: number }) {
   const image = product.images[0];
-  const number = activeClient.commerce?.whatsapp ?? shop.whatsapp;
   return (
     <article className="product-card">
       <button
@@ -38,17 +34,7 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         <button type="button" className="product-card__link" onClick={() => openProduct(product.slug)}>
           View the piece
         </button>
-        {number ? (
-          <a
-            className="product-card__link"
-            href={orderLink({ number, product, shopName: shop.name, siteUrl: shop.siteUrl })}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => track("whatsapp_click", { slug: product.slug, from: "card" })}
-          >
-            Order on WhatsApp
-          </a>
-        ) : null}
+        <OrderOnWhatsApp product={product} from="card" className="product-card__link" />
       </div>
     </article>
   );

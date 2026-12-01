@@ -3,6 +3,9 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { shop } from "@/config/brand";
+import { ProductFooter, ProductHeader } from "@/components/product/ProductHeader";
+import { isProductSite } from "@/lib/site-mode";
+import "@/app/product.css";
 
 export const metadata: Metadata = {
   title: "Credits & licences",
@@ -20,12 +23,12 @@ const MODELS = [
 export default function CreditsPage() {
   return (
     <>
-      <SiteHeader />
+      {isProductSite ? <ProductHeader /> : <SiteHeader />}
       <main className="credits-page">
         <p className="eyebrow">Credits &amp; licences</p>
         <h1>Everything in the room, and who made it.</h1>
         <p>
-          This is a concept showroom built to demonstrate a scroll-driven 3D retail experience. The
+          {isProductSite ? "The two demo stores on this site are concept showrooms built to demonstrate" : "This is a concept showroom built to demonstrate"} a scroll-driven 3D retail experience. The
           shop, the people and the makers are fictional; the photography, models and type are real
           and used under the licences below.
         </p>
@@ -95,16 +98,16 @@ export default function CreditsPage() {
         <h2>No affiliation</h2>
         <ul>
           <li>
-            This is a portfolio demonstration. It is not affiliated with any real retailer, and no
+            The demo stores are fictional. They are not affiliated with any real retailer, and no
             real orders or payments are processed.
           </li>
         </ul>
 
         <p style={{ marginTop: "2rem" }}>
-          <Link href="/">← Back to the showroom</Link>
+          <Link href="/">{isProductSite ? "← Back to RX Engine" : "← Back to the showroom"}</Link>
         </p>
       </main>
-      <SiteFooter />
+      {isProductSite ? <ProductFooter /> : <SiteFooter />}
     </>
   );
 }

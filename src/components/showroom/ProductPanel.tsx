@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { shop } from "@/config/brand";
 import { activeClient } from "@/config/clients";
 import { track } from "@/lib/analytics";
-import { orderLink } from "@/lib/whatsapp";
+import { OrderOnWhatsApp } from "./OrderOnWhatsApp";
 import { type Product } from "@/config/shop";
 import { formatPrice } from "@/lib/format";
 import { EnquiryForm } from "./EnquiryForm";
@@ -77,7 +77,7 @@ export function ProductPanel({
     };
   }, [product, onClose]);
 
-  const whatsappNumber = activeClient.commerce?.whatsapp ?? shop.whatsapp;
+  const hasWhatsapp = Boolean(activeClient.commerce?.whatsapp ?? shop.whatsapp) || activeClient.id === "demo";
 
   if (!mounted || !product) return null;
 
@@ -160,25 +160,15 @@ export function ProductPanel({
           </dl>
 
           <div className="product-panel__actions">
-            {whatsappNumber ? (
-              <a
-                className="btn btn--primary"
-                href={orderLink({
-                  number: whatsappNumber,
-                  product,
-                  shopName: product.shopName ?? shop.name,
-                  siteUrl: shop.siteUrl,
-                })}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => track("whatsapp_click", { slug: product.slug, from: "panel" })}
-              >
-                Order on WhatsApp
-              </a>
-            ) : null}
+            <OrderOnWhatsApp
+              product={product}
+              shopName={product.shopName}
+              from="panel"
+              className={hasWhatsapp ? "btn btn--primary" : "btn btn--ghost"}
+            />
             <button
               type="button"
-              className={whatsappNumber ? "btn btn--ghost" : "btn btn--primary"}
+              className={hasWhatsapp ? "btn btn--ghost" : "btn btn--primary"}
               onClick={revealForm}
             >
               Enquire about this piece

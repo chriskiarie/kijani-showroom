@@ -7,6 +7,8 @@ export type SendResult = "sent" | "failed" | "unavailable";
 
 export async function sendEnquiry(input: {
   subject: string;
+  /** Sender label in the inbox, e.g. "Kijani House website". */
+  fromName?: string;
   name: string;
   email: string;
   phone?: string;
@@ -20,7 +22,7 @@ export async function sendEnquiry(input: {
       body: JSON.stringify({
         access_key: FORM_KEY,
         subject: input.subject,
-        from_name: "Kijani House website",
+        from_name: input.fromName ?? input.subject,
         ...Object.fromEntries(Object.entries(input.fields).filter(([, value]) => value.trim() !== "")),
         name: input.name,
         email: input.email || undefined,

@@ -69,21 +69,22 @@ export const shop = {
   strapline: "Objects for considered living.",
   city: "Nairobi",
   description:
-    "A boutique for slow-made ceramics, warm textiles and quiet furniture, tucked off Riverside Drive in Nairobi.",
+    "A boutique for slow-made ceramics, warm textiles and quiet furniture, in Nairobi.",
   longDescription:
     "Kijani House is a small design shop in Westlands, Nairobi. We work with ceramicists, weavers and furniture makers across East Africa, choosing pieces that age well and feel good to live with. The room is deliberately calm: lime-washed walls, a herringbone floor, and a handful of things worth touching.",
   founded: 2020,
   address: {
-    line1: "14 Riverside Drive",
-    line2: "Westlands, Nairobi",
-    country: "Kenya",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=14+Riverside+Drive+Westlands+Nairobi",
+    line1: "Demo storefront",
+    line2: "A fictional shop, not a real address",
+    country: "",
+    mapUrl: "",
   },
-  phone: "+254 700 000 123",
-  phoneHref: "+254700000123",
-  email: "hello@kijanihouse.co.ke",
-  whatsapp: "+254700000123",
-  instagram: "https://instagram.com/kijanihouse",
+  // The demo shop is fictional, so it has no real contact details. A real client sets all of these.
+  phone: "",
+  phoneHref: "",
+  email: "",
+  whatsapp: "",
+  instagram: "",
   hours: [
     { days: "Monday – Friday", time: "09:30 – 18:00" },
     { days: "Saturday", time: "10:00 – 16:00" },

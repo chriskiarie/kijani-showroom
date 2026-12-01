@@ -2,6 +2,13 @@
 
 One codebase, many clients. A client site is the shared engine plus one config file.
 
+## Two kinds of deployment
+
+- **Product site** (`NEXT_PUBLIC_CLIENT` unset): the RX Engine website at `/`, with the two fictional demo stores at `/demo/boutique/` and `/demo/store/`. Wording lives in `src/config/product.ts`; styles in `src/app/product.css`. Contact details come from `NEXT_PUBLIC_RX_WHATSAPP` and `NEXT_PUBLIC_RX_EMAIL`; if blank they are hidden. Pricing in `product.ts` is indicative. The site is `noindex` until `NEXT_PUBLIC_INDEXABLE=1`.
+- **Client site** (`NEXT_PUBLIC_CLIENT=<id>`): that client's own store at `/`. The `/demo/` routes redirect to `/`.
+
+The demo shop has no real phone, email, address or WhatsApp number. Its order button shows the message a real store would send.
+
 ## Pieces
 
 | Piece | File | What it is |

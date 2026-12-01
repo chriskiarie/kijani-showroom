@@ -14,20 +14,26 @@ export function SiteFooter() {
           <br />
           {shop.address.line2}
           <br />
-          {shop.address.country}
-          <br />
-          <a href={`tel:${shop.phoneHref}`}>{shop.phone}</a>
-          <br />
-          <a href={`mailto:${shop.email}`}>{shop.email}</a>
+          {shop.address.country ? (
+            <>
+              {shop.address.country}
+              <br />
+            </>
+          ) : null}
+          {shop.phone ? <a href={`tel:${shop.phoneHref}`}>{shop.phone}</a> : null}
+          {shop.phone && shop.email ? <br /> : null}
+          {shop.email ? <a href={`mailto:${shop.email}`}>{shop.email}</a> : null}
         </address>
         <nav aria-label="Footer">
           <a href="#about">About</a>
           <a href="#collection">Collection</a>
           <a href="#visit">Visit</a>
           <a href="#faq">FAQ</a>
-          <a href={shop.instagram} rel="noreferrer">
-            Instagram
-          </a>
+          {shop.instagram ? (
+            <a href={shop.instagram} rel="noreferrer">
+              Instagram
+            </a>
+          ) : null}
           <Link href="/credits/" prefetch={false}>Credits &amp; licences</Link>
         </nav>
       </div>

@@ -130,7 +130,7 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
   }
 }
 
-export function ShowroomExperience() {
+export function ShowroomExperience({ initialRoom }: { initialRoom?: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasWrapRef = useRef<HTMLDivElement>(null);
   const input = useRef(createInput());
@@ -142,7 +142,7 @@ export function ShowroomExperience() {
   const inspectRef = useRef<string | null>(null);
   const zoneNonce = useRef(0);
 
-  const [roomId, setRoomId] = useState<RoomId>(defaultRoom);
+  const [roomId, setRoomId] = useState<RoomId>(initialRoom && rooms[initialRoom] ? initialRoom : defaultRoom);
   const [roomLoading, setRoomLoading] = useState(false);
   const room = rooms[roomId];
   const isStore = room.kit === "clothing-store";

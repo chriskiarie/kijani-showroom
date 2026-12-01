@@ -51,6 +51,7 @@ export function EnquiryForm({ interest, subject, compact = false, onDone }: Prop
     setStatus("sending");
     const result = await sendEnquiry({
       subject: subject ?? `Website enquiry — ${shop.name}`,
+      fromName: `${shop.name} website`,
       name,
       email,
       phone,
@@ -73,8 +74,12 @@ export function EnquiryForm({ interest, subject, compact = false, onDone }: Prop
       <div className="form-card" role="status">
         <h3>Thank you — that reached us.</h3>
         <p>
-          We answer enquiries within one working day. If it is urgent, call{" "}
-          <a href={`tel:${shop.phoneHref}`}>{shop.phone}</a>.
+          We answer enquiries within one working day.
+          {shop.phone ? (
+            <>
+              {" "}If it is urgent, call <a href={`tel:${shop.phoneHref}`}>{shop.phone}</a>.
+            </>
+          ) : null}
         </p>
       </div>
     );
@@ -153,14 +158,23 @@ export function EnquiryForm({ interest, subject, compact = false, onDone }: Prop
           ) : null}
           {status === "failed" ? (
             <p className="form-status" data-state="failed" role="alert">
-              That did not send. Try again, or email{" "}
-              <a href={`mailto:${shop.email}`}>{shop.email}</a>.
+              That did not send. Please try again
+              {shop.email ? (
+                <>
+                  , or email <a href={`mailto:${shop.email}`}>{shop.email}</a>
+                </>
+              ) : null}
+              .
             </p>
           ) : null}
           {status === "unavailable" ? (
             <p className="form-status" data-state="unavailable" role="status">
-              Form delivery is not configured in this demo. Please email{" "}
-              <a href={`mailto:${shop.email}`}>{shop.email}</a>.
+              Form delivery is not configured on this site yet, so nothing was sent.
+              {shop.email ? (
+                <>
+                  {" "}Please email <a href={`mailto:${shop.email}`}>{shop.email}</a>.
+                </>
+              ) : null}
             </p>
           ) : null}
         </div>
