@@ -12,7 +12,9 @@ export type EventName =
   | "room_switch"
   | "product_view"
   | "whatsapp_click"
-  | "enquiry_sent";
+  | "enquiry_sent"
+  | "demo_open"
+  | "preview_request";
 
 type Props = Record<string, string | number | boolean>;
 

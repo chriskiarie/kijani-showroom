@@ -55,6 +55,7 @@ const productMetadata: Metadata = {
 };
 
 const shopMetadata: Metadata = {
+  icons: { icon: "/icon.svg" },
   metadataBase: new URL(shop.siteUrl),
   title: {
     default: shop.metaTitle,

@@ -47,8 +47,10 @@ createServer(async (req, res) => {
   try {
     const file = await findFile(req.url ?? "/");
     if (!file) {
+      // Same as the real hosts: serve the exported 404 page with a 404 status.
+      const notFound = await readFile(path.join(root, "404.html")).catch(() => Buffer.from("<h1>404</h1>"));
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-      res.end("<h1>404</h1>");
+      res.end(notFound);
       return;
     }
     const body = await readFile(file);

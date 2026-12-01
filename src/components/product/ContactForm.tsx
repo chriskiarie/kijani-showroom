@@ -1,7 +1,11 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { track } from "@/lib/analytics";
 import { EMAIL_RE, sendEnquiry } from "@/lib/enquiry";
+import { whatsappNumber } from "@/lib/whatsapp";
+
+const formReady = Boolean(process.env.NEXT_PUBLIC_WEB3FORMS_KEY);
 
 type Status = "idle" | "sending" | "sent" | "failed" | "unavailable";
 
@@ -21,21 +25,45 @@ export function ContactForm({ email, whatsapp }: { email: string; whatsapp: stri
     if (get("message").length < 5) return setError("Tell us a little about your shop.");
 
     setStatus("sending");
+    const details = {
+      business: get("business"),
+      kit: get("kit"),
+      products: get("products"),
+      message: get("message"),
+    };
     const result = await sendEnquiry({
       subject: "RX Engine — preview request",
       fromName: "RX Engine website",
       name: get("name"),
       email: get("email"),
       phone: get("phone"),
-      fields: {
-        business: get("business"),
-        kit: get("kit"),
-        products: get("products"),
-        message: get("message"),
-      },
+      fields: details,
     });
+
+    if (result === "unavailable" && (whatsapp || email)) {
+      // No form service on this deploy: hand the message to WhatsApp or the mail app instead.
+      const lines = ["Hello, I'd like a preview of my shop in RX Engine.", `Name: ${get("name")}`];
+      if (details.business) lines.push(`Shop: ${details.business}`);
+      if (details.kit) lines.push(`Sells: ${details.kit}`);
+      if (details.products) lines.push(`Products: ${details.products}`);
+      lines.push(`Email: ${get("email")}`);
+      if (get("phone")) lines.push(`Phone: ${get("phone")}`);
+      lines.push("", details.message);
+      const text = lines.join("\n");
+      const href = whatsapp
+        ? `https://wa.me/${whatsappNumber(whatsapp)}?text=${encodeURIComponent(text)}`
+        : `mailto:${email}?subject=${encodeURIComponent("RX Engine preview request")}&body=${encodeURIComponent(text)}`;
+      track("preview_request", { via: whatsapp ? "whatsapp" : "email" });
+      window.open(href, "_blank", "noopener");
+      setStatus("idle");
+      return;
+    }
+
+    if (result === "sent") {
+      track("preview_request", { via: "form" });
+      form.reset();
+    }
     setStatus(result);
-    if (result === "sent") form.reset();
   }
 
   if (status === "sent") {
@@ -102,7 +130,7 @@ export function ContactForm({ email, whatsapp }: { email: string; whatsapp: stri
       </label>
       <div className="rx-form__foot">
         <button className="rx-btn" type="submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Request a preview"}
+          {status === "sending" ? "Sending…" : whatsapp && !formReady ? "Send on WhatsApp" : email && !formReady ? "Send by email" : "Request a preview"}
         </button>
         {error ? (
           <p className="rx-form__note" role="alert">
@@ -116,8 +144,7 @@ export function ContactForm({ email, whatsapp }: { email: string; whatsapp: stri
         ) : null}
         {status === "unavailable" ? (
           <p className="rx-form__note" role="status">
-            The form is not switched on for this site yet, so nothing was sent
-            {email || whatsapp ? ". Use the contact details beside it." : "."}
+            This form is not switched on for this site yet, so nothing was sent.
           </p>
         ) : null}
       </div>

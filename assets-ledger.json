@@ -223,6 +223,20 @@
       "creator": "RX Engine project",
       "licence": "Original",
       "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/icon.svg",
+      "what": "Kijani House demo favicon",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Drawn for this project"
+    },
+    {
+      "path": "public/templates/rx-products-template.csv",
+      "what": "Product spreadsheet template for new clients",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Written for this project"
     }
   ]
 }

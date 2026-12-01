@@ -67,6 +67,8 @@
 .rx-btn:hover { background: var(--rx-accent); border-color: var(--rx-accent); color: var(--rx-accent-ink); transform: translateY(-1px); }
 .rx-btn:focus-visible, .rx a:focus-visible, .rx summary:focus-visible { outline: 3px solid var(--rx-accent); outline-offset: 3px; }
 .rx-btn--ghost { background: transparent; color: var(--rx-ink); }
+.rx-btn--light { background: var(--rx-paper); color: var(--rx-ink); border-color: var(--rx-paper); margin-top: 1.2rem; }
+.rx-btn--light:hover { background: #fff; color: var(--rx-ink); border-color: #fff; }
 .rx-btn--small { padding: 0.55rem 1rem; font-size: 0.86rem; }
 .rx-btn[disabled] { opacity: 0.6; cursor: wait; }
 .rx-link { font-weight: 600; font-size: 0.92rem; }
@@ -203,7 +205,7 @@
 .demo-bar div { display: flex; gap: 1rem; align-items: center; }
 .demo-bar__brand { display: inline-flex; gap: 0.45rem; align-items: center; }
 .demo-bar__brand .rx-mark { filter: invert(1); }
-.demo-bar__cta { background: #e8501c; padding: 0.3rem 0.8rem; border-radius: 999px; font-weight: 600; }
+.demo-bar__cta { background: #b33808; padding: 0.3rem 0.8rem; border-radius: 999px; font-weight: 600; }
 .demo-order { margin-top: 0.6rem; font-size: 0.88rem; background: rgba(0,0,0,0.05); padding: 0.7rem 0.9rem; border-radius: 10px; }
 .demo-order q { display: block; margin-top: 0.4rem; font-style: italic; }
 .rx-footer .rx-mark, .rx-contact .rx-mark { }

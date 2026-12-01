@@ -11,7 +11,7 @@ import {
   process,
   product,
 } from "@/config/product";
-import { productContact } from "@/lib/site-mode";
+import { productContact, productUrl } from "@/lib/site-mode";
 import { whatsappNumber } from "@/lib/whatsapp";
 import { ContactForm } from "./ContactForm";
 import { Mark } from "./Mark";
@@ -30,6 +30,24 @@ export function ProductHome() {
       <ProductHeader />
 
       <main id="main">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                { "@type": "WebSite", name: product.name, url: productUrl, description: product.metaDescription },
+                {
+                  "@type": "Service",
+                  name: `${product.name} 3D storefronts`,
+                  serviceType: "3D online storefront",
+                  areaServed: "KE",
+                  description: product.description,
+                },
+              ],
+            }),
+          }}
+        />
         {/* hero */}
         <section className="rx-hero">
           <div className="rx-hero__copy">
@@ -145,6 +163,9 @@ export function ProductHome() {
                   <li key={item}>{item}</li>
                 ))}
               </ul>
+              <a className="rx-btn rx-btn--light" href="/templates/rx-products-template.csv" download>
+                Download the spreadsheet template
+              </a>
             </aside>
           </div>
         </section>

@@ -18,7 +18,7 @@ export const product = {
     ink: "#0F0F0E",
     muted: "#5E5A52",
     line: "#D6CFBF",
-    accent: "#E8501C",
+    accent: "#B33808",
     accentInk: "#FFFFFF",
   },
 } as const;

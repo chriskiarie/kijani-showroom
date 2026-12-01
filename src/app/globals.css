@@ -132,7 +132,8 @@ ol {
   font-weight: 650;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  /* accent-deep keeps small caps text above 4.5:1 on the cream background */
+  color: var(--color-accent-deep, var(--color-accent));
 }
 
 .display {
