@@ -220,7 +220,7 @@ export function ProductHome() {
         {/* contact */}
         <section className="rx-section rx-contact" id="contact" aria-labelledby="contact-title">
           <div className="rx-contact__copy">
-            <Mark size={44} />
+            <Mark size={72} />
             <h2 id="contact-title">See your shop as a room.</h2>
             <p>
               Tell us what you sell. We will reply with the product spreadsheet template and what we need

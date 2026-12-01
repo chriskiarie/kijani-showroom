@@ -6,7 +6,7 @@ export function ProductHeader() {
   return (
     <header className="rx-header">
       <Link className="rx-brand" href="/" aria-label={`${product.name} home`}>
-        <Mark size={30} />
+        <Mark size={52} />
         <span>{product.name}</span>
       </Link>
       <nav className="rx-nav" aria-label="Primary">
@@ -27,7 +27,7 @@ export function ProductFooter() {
     <footer className="rx-footer">
       <div className="rx-footer__brand">
         <Link className="rx-brand" href="/">
-          <Mark size={28} />
+          <Mark size={48} />
           <span>{product.name}</span>
         </Link>
         <p>{product.tagline}</p>

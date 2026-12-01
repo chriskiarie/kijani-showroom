@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  padding: 0.7rem var(--gut, 1.5rem);
+  padding: 0.5rem var(--gut, 1.5rem);
   background: color-mix(in srgb, var(--rx-paper) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rx-line);
@@ -37,7 +37,7 @@
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.45rem;
   letter-spacing: -0.01em;
   text-decoration: none;
   font-weight: 600;
@@ -196,7 +196,7 @@
 
 /* demo wrapper (product site only) */
 /* The demo bar and the shop header are both fixed, so the shop layout reserves both. */
-.demo-frame { --demo-bar-h: 42px; --header-h: 116px; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
+.demo-frame { --demo-bar-h: 48px; --header-h: 122px; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
 .demo-frame .site-header { top: var(--demo-bar-h); height: 74px; }
 .demo-bar { position: fixed; inset: 0 0 auto 0; height: var(--demo-bar-h); z-index: 100; display: flex; align-items: center; gap: 1rem; padding: 0 1rem; overflow: hidden; white-space: nowrap; background: #0f0f0e; color: #f3efe6; font-size: 0.8rem; }
 .demo-bar > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #bdb8ac; }

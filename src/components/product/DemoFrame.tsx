@@ -12,7 +12,7 @@ export function DemoFrame({ children }: { children: ReactNode }) {
     <div className="demo-frame" style={themeStyle(shop.theme)}>
       <div className="demo-bar" role="region" aria-label="Demo notice">
         <Link href="/" className="demo-bar__brand">
-          <Mark size={20} />
+          <Mark size={28} />
           <strong>RX Engine</strong>
         </Link>
         <span>Demo store. The business, products and prices are fictional.</span>
