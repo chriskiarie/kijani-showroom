@@ -211,13 +211,6 @@
       "source": "Rendered from this repository"
     },
     {
-      "path": "public/product/demo-phone.webp",
-      "what": "Phone screenshot of the demo boutique (rendered from this project's own demo rooms)",
-      "creator": "RX Engine project",
-      "licence": "Original",
-      "source": "Rendered from this repository"
-    },
-    {
       "path": "public/og-product.jpg",
       "what": "RX Engine share image (rendered from this project's own demo rooms)",
       "creator": "RX Engine project",
@@ -237,6 +230,20 @@
       "creator": "RX Engine project",
       "licence": "Original",
       "source": "Written for this project"
+    },
+    {
+      "path": "public/product/phone-boutique.webp",
+      "what": "Phone screenshot of the demo boutique (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/product/phone-store.webp",
+      "what": "Phone screenshot of the demo clothing store (rendered from this project's own demo rooms)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Rendered from this repository"
     }
   ]
 }

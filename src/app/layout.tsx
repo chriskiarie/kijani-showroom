@@ -27,6 +27,29 @@ const sans = localFont({
   preload: true,
 });
 
+// Product-site fonts: Syne (wide, gallery-poster display) and Instrument Serif (italic accents).
+// Not preloaded: client shops never wait on them (they are only used on the product site).
+const art = localFont({
+  src: "./fonts/Syne-Variable.woff2",
+  variable: "--font-art",
+  weight: "400 800",
+  style: "normal",
+  display: "swap",
+  fallback: ["Arial Black", "Helvetica Neue", "sans-serif"],
+  preload: false,
+});
+
+const artSerif = localFont({
+  src: [
+    { path: "./fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-art-serif",
+  display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  preload: false,
+});
+
 const indexable = process.env.NEXT_PUBLIC_INDEXABLE === "1";
 
 const productMetadata: Metadata = {
@@ -103,7 +126,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const themeVars = isProductSite ? productThemeStyle() : themeStyle(shop.theme);
 
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${art.variable} ${artSerif.variable}`} suppressHydrationWarning>
       <body style={themeVars}>
         {children}
         <Analytics />

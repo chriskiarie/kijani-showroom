@@ -86,7 +86,7 @@ export default function CreditsPage() {
             . Individual photographers are credited on each image and in the table above.
           </li>
           <li>
-            Fraunces by Undercase Type and Manrope by Mikhail Sharanda, both under the SIL Open Font
+            Fraunces by Undercase Type, Manrope by Mikhail Sharanda, Syne by Bonjour Monde and Instrument Serif by Rodrigo Fuenzalida and Jordan Egstad, all under the SIL Open Font
             License 1.1. Fonts are self-hosted as woff2 subsets.
           </li>
           <li>
