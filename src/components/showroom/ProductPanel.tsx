@@ -121,7 +121,7 @@ export function ProductPanel({
 
         {product.images.length > 0 ? (
         <div className="product-panel__media">
-          {product.images.slice(0, 3).map((image, index) => (
+          {product.images.slice(0, 6).map((image, index) => (
             <img
               key={image.src}
               src={image.src}

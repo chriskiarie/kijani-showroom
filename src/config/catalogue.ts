@@ -12,8 +12,12 @@ export type CatalogueRow = {
   materials: string;
   dimensions: string;
   leadTime: string;
-  image: { src: string; alt: string; width: number; height: number; credit: string; licence: string };
+  /** One to six photos, main photo first. Older files carry a single `image`. */
+  images?: CatalogueImage[];
+  image?: CatalogueImage;
 };
+
+export type CatalogueImage = { src: string; alt: string; width: number; height: number; credit: string; licence: string };
 
 /** Frame height in metres; width follows the photo's aspect ratio. */
 export const FRAME_HEIGHT = 0.72;
@@ -46,7 +50,7 @@ export function productsFromCatalogue(rows: CatalogueRow[], kit: KitId, shopName
       materials: row.materials,
       dimensions: row.dimensions,
       leadTime: row.leadTime,
-      images: [row.image],
+      images: row.images ?? (row.image ? [row.image] : []),
       // Hotspots float 0.85 m above the object centre (see inspectFocus).
       hotspot: [x, y + 0.85, z] as [number, number, number],
       inspectView: { theta: slot.rotationY, dist: 1.7 },

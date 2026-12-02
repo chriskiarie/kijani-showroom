@@ -42,7 +42,10 @@ export function detectCapability(): Capability {
 
   // Software rasterisers are deliberately *not* treated as low-end. Demos and
   // CI often run on SwiftShader, and they still render the scene (slowly).
-  const lowEnd = cores <= 4 || memory <= 4 || (smallViewport && cores <= 6);
+  // Only touch devices are held back. A 4-core laptop or desktop renders the room fine,
+  // and PerformanceGuard drops shadows if it ever struggles.
+  const touchDevice = window.matchMedia("(pointer: coarse)").matches;
+  const lowEnd = touchDevice && (cores <= 4 || memory <= 4 || (smallViewport && cores <= 6));
 
   if (forced === "2d") {
     return { webgl: webgl.ok, lowEnd, reducedMotion, renderer, reason: "forced" };

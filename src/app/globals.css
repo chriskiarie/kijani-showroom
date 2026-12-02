@@ -2491,3 +2491,7 @@ ol {
 /* The 2D gallery sits on a dark band: use the light brand tint so small text stays above 4.5:1. */
 .fallback__head .eyebrow { color: #e4b8a6; }
 .section--tint .eyebrow, #faq .eyebrow { color: var(--color-accent-deep, var(--color-accent)); }
+
+/* The 3D room is the first thing on the page; the fixed header sits above it. */
+.main--immersive { padding-top: var(--header-h); }
+.main--immersive .experience__sticky { height: calc(100svh - var(--header-h)); }

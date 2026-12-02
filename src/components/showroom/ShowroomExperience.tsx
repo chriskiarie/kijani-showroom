@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { isProductSite } from "@/lib/site-mode";
 import { shop } from "@/config/brand";
 import { allProducts, findProduct, inspectFocus } from "@/config/catalog";
 import type { KitId } from "@/config/kits";
@@ -172,6 +173,13 @@ export function ShowroomExperience({ initialRoom }: { initialRoom?: string }) {
         : null,
     [inspected],
   );
+
+  // On the product site, switching rooms keeps the address bar honest so a copied link opens the same room.
+  useEffect(() => {
+    if (!isProductSite || !window.location.pathname.startsWith("/demo/")) return;
+    const path = roomId === "store" ? "/demo/store/" : "/demo/boutique/";
+    if (window.location.pathname !== path) window.history.replaceState(null, "", `${path}${window.location.search}`);
+  }, [roomId]);
 
   useEffect(() => {
     selectedRef.current = selectedSlug;

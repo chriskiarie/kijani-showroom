@@ -8,7 +8,8 @@
  * public/clients/<client-id>/<slug>.webp. Every problem is listed at once.
  * Columns: slug,name,category,price,description,story,materials,dimensions,
  *          leadTime,image,imageAlt,credit,licence
- * `image` is a path relative to the CSV file.
+ * `image` is a path relative to the CSV file. Give one to six photos separated by |
+ * (main photo first); `imageAlt` may carry one description per photo, also separated by |.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -69,23 +70,27 @@ for (const [i, raw] of body.entries()) {
   const price = Number(r.price.replace(/[, ]/g, ""));
   if (!Number.isFinite(price) || price < 0) at(`price "${r.price}" is not a number`);
 
-  let image;
-  if (r.image) {
+  const images = [];
+  const files = r.image ? r.image.split("|").map((f) => f.trim()).filter(Boolean) : [];
+  const alts = r.imageAlt ? r.imageAlt.split("|").map((f) => f.trim()) : [];
+  if (files.length > 6) at(`at most 6 photos per product (found ${files.length})`);
+  for (const [n, file] of files.slice(0, 6).entries()) {
     try {
-      const src = path.resolve(path.dirname(csvPath), r.image);
-      const out = `public/clients/${clientId}/${r.slug}.webp`;
+      const src = path.resolve(path.dirname(csvPath), file);
+      const name = n === 0 ? r.slug : `${r.slug}-${n + 1}`;
+      const out = `public/clients/${clientId}/${name}.webp`;
       const info = await sharp(src).rotate().resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toFile(path.resolve(out));
-      if (info.size > 400 * 1024) at(`image is ${(info.size / 1024).toFixed(0)} KB after compression (limit 400 KB); use a simpler photo`);
-      image = {
-        src: `/clients/${clientId}/${r.slug}.webp`,
-        alt: r.imageAlt || r.name,
+      if (info.size > 400 * 1024) at(`photo ${n + 1} is ${(info.size / 1024).toFixed(0)} KB after compression (limit 400 KB); use a simpler photo`);
+      images.push({
+        src: `/clients/${clientId}/${name}.webp`,
+        alt: alts[n] || (alts.length === 1 && n === 0 ? alts[0] : n === 0 ? r.name : `${r.name}, photo ${n + 1}`),
         width: info.width,
         height: info.height,
         credit: r.credit || "Client photo",
         licence: r.licence || "Supplied by client",
-      };
+      });
     } catch (e) {
-      at(`cannot read image "${r.image}" (${e.message})`);
+      at(`cannot read photo "${file}" (${e.message})`);
     }
   }
   rows.push({
@@ -95,7 +100,7 @@ for (const [i, raw] of body.entries()) {
     materials: r.materials || "",
     dimensions: r.dimensions || "",
     leadTime: r.leadTime || "Ask in store",
-    image,
+    images,
   });
 }
 if (errors.length) fail();

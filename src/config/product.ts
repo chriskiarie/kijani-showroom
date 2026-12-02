@@ -30,7 +30,7 @@ export const customerSteps = [
   },
   {
     title: "Look closer",
-    body: "Tap a product and the camera glides to it. Name, price, photos and details open in a panel, with sizes or lead time where you set them.",
+    body: "Tap a product and the camera glides to it. A panel opens with its real photos, price and details, plus sizes or lead time where you set them.",
   },
   {
     title: "Order",
@@ -44,8 +44,8 @@ export const features = [
     body: "Your name on the sign, your colours on the walls, your logo in the room. Each shop looks like yours, not like a template.",
   },
   {
-    title: "Your products on the walls",
-    body: "Send a spreadsheet and photos. Each product is hung as a framed photo in the room and opens its own panel. Prices are formatted in KES.",
+    title: "Your products in the room",
+    body: "Send a spreadsheet with up to six photos per product. Each product has its own place in the room and opens a gallery of its real photos, with the price in KES.",
   },
   {
     title: "Orders through WhatsApp",
@@ -85,7 +85,7 @@ export const demos = [
 export const process = [
   {
     title: "You send the basics",
-    body: "Shop name, logo, colours, contact and hours, plus a spreadsheet of products and one photo each. We give you the spreadsheet template.",
+    body: "Shop name, logo, colours, contact and hours, plus a spreadsheet of products with one to six photos each: front, back, detail, worn, in use. We give you the spreadsheet template.",
   },
   {
     title: "We build your room",
@@ -108,7 +108,7 @@ export const process = [
 export const needFromYou = [
   "Shop name, logo and two brand colours",
   "WhatsApp number for orders and an email for enquiries",
-  "A spreadsheet: product name, price, category, description, one photo each",
+  "A spreadsheet: name, price, category and description, with one to six photos per product",
   "Your domain name, if you have one",
 ] as const;
 
@@ -182,7 +182,7 @@ export const faqs = [
   },
   {
     question: "Are my products 3D models?",
-    answer: "Your products appear as framed photos in the room, with full detail in a panel. Real 3D models of individual items are possible through the scanning service and are quoted per item.",
+    answer: "In the demo stores the featured products are 3D models. For your shop, every product sits in the room and opens a gallery of its real photos. A true 3D model of one of your own items can be made by scanning it, quoted per item.",
   },
   {
     question: "Can I change prices later?",

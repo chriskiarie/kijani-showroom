@@ -47,7 +47,6 @@ const jsonLd = {
 };
 
 export function ShopHome({ initialRoom }: { initialRoom?: string }) {
-  const heroImage = shop.products[1]?.images[1] ?? shop.products[0].images[0];
   const aboutImage = shop.products[3]?.images[1] ?? shop.products[0].images[0];
 
   return (
@@ -57,55 +56,11 @@ export function ShopHome({ initialRoom }: { initialRoom?: string }) {
       </a>
       <SiteHeader />
 
-      <main id="main">
-        {/* ------------------------------------------------------------ hero */}
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero__grid">
-            <div className="hero__copy">
-              <p className="hero__kicker">
-                <span>{shop.city} · est. {shop.founded}</span>
-                <span>{shop.copy.hero.kickerTags}</span>
-              </p>
-              <h1 className="display" id="hero-title">
-                {shop.copy.hero.titleBefore} <em>{shop.copy.hero.titleEmphasis}</em> {shop.copy.hero.titleAfter}
-              </h1>
-              <p className="hero__lead">
-                {shop.description} {shop.copy.hero.leadExtra}
-              </p>
-              <div className="hero__actions">
-                <a className="btn btn--primary" href="#showroom-experience">
-                  {shop.copy.hero.primaryCta} <span className="btn__arrow" aria-hidden="true">→</span>
-                </a>
-                <a className="btn btn--ghost" href="#collection">
-                  {shop.copy.hero.secondaryCta}
-                </a>
-              </div>
-            </div>
-
-            <figure className="hero__media">
-              <img
-                src={heroImage.src}
-                alt={heroImage.alt}
-                width={heroImage.width}
-                height={heroImage.height}
-                fetchPriority="high"
-                decoding="async"
-              />
-              <figcaption>
-                <span className="hero__media-tag">{shop.copy.hero.imageTag}</span>
-                <span>{shop.copy.area}</span>
-              </figcaption>
-            </figure>
-          </div>
-
-          <div className="hero__scroll">
-            <span>
-              <i className="hero__scroll-line" aria-hidden="true" />
-              {shop.copy.hero.scrollLabel}
-            </span>
-            <span>{shop.address.line1} · {shop.address.line2}</span>
-          </div>
-        </section>
+      <main id="main" className="main--immersive">
+        {/* The room is the front door: no landing page, no "enter" button in front of it. */}
+        <h1 className="sr-only">
+          {shop.name}: {shop.copy.hero.titleBefore} {shop.copy.hero.titleEmphasis} {shop.copy.hero.titleAfter}
+        </h1>
 
         {/* ------------------------------------------------------- 3D showroom */}
         <ShowroomExperience initialRoom={initialRoom} />

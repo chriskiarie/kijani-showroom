@@ -97,6 +97,23 @@ try {
     await t.close();
   }
 
+  // 3b. One click from the site lands in the room: no landing page, no second "enter" button.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    // A 4-core, 4 GB laptop must still get the 3D room.
+    await ctx.addInitScript(() => {
+      Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 4 });
+      Object.defineProperty(navigator, "deviceMemory", { get: () => 4 });
+    });
+    const p = await ctx.newPage();
+    await p.goto(`${base}/demo/boutique/`);
+    await p.waitForSelector("canvas", { timeout: 60000 }).catch(() => {});
+    check("demo opens straight into the 3D room", (await p.locator("canvas").count()) > 0);
+    check("no 2D landing page in front of the room", (await p.locator(".hero").count()) === 0);
+    check("no 'try the 3D room' gate on a 4-core laptop", (await p.getByText(/try the 3d room/i).count()) === 0);
+    await ctx.close();
+  }
+
   // 4. Demo ordering shows the message instead of a real number
   {
     const t = await page({ width: 1280, height: 800 });
