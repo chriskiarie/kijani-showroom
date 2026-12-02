@@ -8,6 +8,8 @@
  * public/clients/<client-id>/<slug>.webp. Every problem is listed at once.
  * Columns: slug,name,category,price,description,story,materials,dimensions,
  *          leadTime,image,imageAlt,credit,licence
+ * Optional: shape (a library name: vase, bowl, mug, bottle, jar, book, box, lamp, cushion, basket) and
+ * colour (hex). A product with a shape stands on a plinth in the room; without one it hangs as a framed photo.
  * `image` is a path relative to the CSV file. Give one to six photos separated by |
  * (main photo first); `imageAlt` may carry one description per photo, also separated by |.
  */
@@ -47,6 +49,8 @@ function parseCsv(text) {
   return rows;
 }
 
+// Keep in sync with src/config/shapes.ts
+const SHAPES = ["vase", "bowl", "mug", "bottle", "jar", "book", "box", "lamp", "cushion", "basket"];
 const REQUIRED = ["slug", "name", "category", "price", "description", "image"];
 const errors = [];
 const text = (await readFile(csvPath, "utf8")).replace(/^﻿/, "");
@@ -69,6 +73,11 @@ for (const [i, raw] of body.entries()) {
   seen.add(r.slug);
   const price = Number(r.price.replace(/[, ]/g, ""));
   if (!Number.isFinite(price) || price < 0) at(`price "${r.price}" is not a number`);
+
+  const shape = (r.shape || "").toLowerCase();
+  if (shape && !SHAPES.includes(shape)) at(`shape "${r.shape}" is not in the library (${SHAPES.join(", ")}); leave it blank for a framed photo`);
+  const colour = r.colour || "";
+  if (colour && !/^#[0-9a-fA-F]{6}$/.test(colour)) at(`colour "${colour}" must be a hex colour like #7a4b2a`);
 
   const images = [];
   const files = r.image ? r.image.split("|").map((f) => f.trim()).filter(Boolean) : [];
@@ -101,6 +110,7 @@ for (const [i, raw] of body.entries()) {
     dimensions: r.dimensions || "",
     leadTime: r.leadTime || "Ask in store",
     images,
+    ...(shape && SHAPES.includes(shape) ? { shape, colour: colour || undefined } : {}),
   });
 }
 if (errors.length) fail();

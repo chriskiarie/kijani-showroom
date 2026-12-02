@@ -16,7 +16,9 @@
       "height": 1100,
       "credit": "Kijani House",
       "licence": "Supplied by client"
-    }
+    },
+    "shape": "vase",
+    "colour": "#b5651d"
   },
   {
     "slug": "sample-chair",
@@ -35,7 +37,9 @@
       "height": 1100,
       "credit": "Kijani House",
       "licence": "Supplied by client"
-    }
+    },
+    "shape": "lamp",
+    "colour": "#2f5d50"
   },
   {
     "slug": "sample-candles",

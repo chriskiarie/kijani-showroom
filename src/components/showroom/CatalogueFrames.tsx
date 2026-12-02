@@ -7,6 +7,8 @@ import { FRAME_HEIGHT } from "@/config/catalogue";
 import { rooms, type RoomId } from "@/config/rooms";
 import { findProduct } from "@/config/catalog";
 import { Hotspot } from "./Products";
+import { Shape } from "./ShapeLibrary";
+import { PLINTH_HEIGHT, isShapeName } from "@/config/shapes";
 
 /** Loads a photo without suspending, so a slow image never holds up the room. */
 function usePhoto(src: string | undefined) {
@@ -57,6 +59,29 @@ function Frame({ slug, roomId }: { slug: string; roomId: RoomId }) {
   );
 }
 
+/** A floor plinth with a library shape on it. */
+function Plinth({ slug, roomId }: { slug: string; roomId: RoomId }) {
+  const product = findProduct(slug)!;
+  if (product.model.kind !== "shape" || !isShapeName(product.model.shape)) return null;
+  const room = rooms[roomId];
+  const slot = kits[room.kit].displaySlots[product.model.slot];
+  return (
+    <group position={slot.position} rotation={[0, slot.rotationY, 0]}>
+      <mesh castShadow receiveShadow position={[0, PLINTH_HEIGHT / 2, 0]}>
+        <cylinderGeometry args={[0.3, 0.32, PLINTH_HEIGHT, 36]} />
+        <meshStandardMaterial color={room.theme.panel} roughness={0.75} />
+      </mesh>
+      <mesh position={[0, PLINTH_HEIGHT + 0.01, 0]}>
+        <cylinderGeometry args={[0.32, 0.32, 0.02, 36]} />
+        <meshStandardMaterial color={room.theme.ink} roughness={0.5} />
+      </mesh>
+      <group position={[0, PLINTH_HEIGHT + 0.02, 0]}>
+        <Shape shape={product.model.shape} colour={product.model.colour} />
+      </group>
+    </group>
+  );
+}
+
 /** Renders every data-driven (frame) product of a room, plus its hotspots. */
 export function CatalogueFrames({
   roomId,
@@ -69,12 +94,16 @@ export function CatalogueFrames({
 }) {
   const products = rooms[roomId].productSlugs
     .map((slug) => findProduct(slug))
-    .filter((p) => p?.model.kind === "frame");
+    .filter((p) => p?.model.kind === "frame" || p?.model.kind === "shape");
   return (
     <group>
       {products.map((product) => (
         <group key={product!.slug}>
-          <Frame slug={product!.slug} roomId={roomId} />
+          {product!.model.kind === "shape" ? (
+            <Plinth slug={product!.slug} roomId={roomId} />
+          ) : (
+            <Frame slug={product!.slug} roomId={roomId} />
+          )}
           {showHotspots ? <Hotspot product={product!} onOpen={onOpen} /> : null}
         </group>
       ))}

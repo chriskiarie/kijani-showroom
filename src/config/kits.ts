@@ -44,7 +44,23 @@ export type FrameSlot = {
   rotationY: number;
 };
 
+/**
+ * A spot where a data-driven product stands as a 3D object: a plinth on the
+ * floor. The engine draws the plinth, the shape on it and a blocker for walking.
+ */
+export type DisplaySlot = {
+  /** Plinth centre on the floor (y is always 0). */
+  position: [number, number, number];
+  /** Which way the product faces: 0 faces +z (the door). */
+  rotationY: number;
+};
+
+/** Half-width of the walking blocker around a plinth (player radius included). */
+export const DISPLAY_BLOCK = 0.55;
+
 export type KitGeometry = {
+  /** Plinths for products that have a library shape (see ShapeLibrary). */
+  displaySlots: DisplaySlot[];
   /** Wall slots for products that have no 3D model (see CSV import). */
   frameSlots: FrameSlot[];
   /** First-person start: standing in the street, looking at the shopfront. */
@@ -66,6 +82,15 @@ export type KitGeometry = {
 };
 
 const boutique: KitGeometry = {
+  displaySlots: [
+    { position: [-2.1, 0, -2.2], rotationY: 0 },
+    { position: [-2.1, 0, -4.4], rotationY: 0 },
+    { position: [-2.1, 0, -6.6], rotationY: 0 },
+    { position: [-2.1, 0, -8.6], rotationY: 0 },
+    { position: [0.9, 0, -5.2], rotationY: 0 },
+    { position: [0.9, 0, -7.4], rotationY: 0 },
+    { position: [0.9, 0, -8.6], rotationY: 0 },
+  ],
   frameSlots: [
     { position: [-4.46, 1.75, -3.2], rotationY: Math.PI / 2 },
     { position: [-4.46, 1.75, -4.4], rotationY: Math.PI / 2 },
@@ -134,6 +159,12 @@ const boutique: KitGeometry = {
 };
 
 const clothingStore: KitGeometry = {
+  displaySlots: [
+    { position: [-1.8, 0, -2.2], rotationY: 0 },
+    { position: [1.9, 0, -2.8], rotationY: 0 },
+    { position: [0.9, 0, -4.0], rotationY: 0 },
+    { position: [-0.6, 0, -5.5], rotationY: 0 },
+  ],
   // The wall displays at z -3.35 (jacket left, tee right) take the middle of each wall.
   frameSlots: [
     { position: [-4.69, 2.6, -5.4], rotationY: Math.PI / 2 },

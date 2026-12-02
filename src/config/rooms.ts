@@ -1,5 +1,5 @@
 import { activeClient } from "./clients";
-import { kits, type KitId, type KitTheme, type Rect, type RoomSign } from "./kits";
+import { DISPLAY_BLOCK, kits, type KitId, type KitTheme, type Rect, type RoomSign } from "./kits";
 import type { Vec3, Zone } from "./shop";
 
 export type { Rect };
@@ -46,6 +46,15 @@ const built: RoomConfig[] = activeClient.rooms.map((room) => ({
   label: room.label,
   blurb: room.blurb,
   ...kits[room.kit],
+  // Plinths that hold a product are solid; empty ones are not drawn and not solid.
+  blockers: [
+    ...kits[room.kit].blockers,
+    ...room.products.flatMap((p) => {
+      if (p.model.kind !== "shape") return [];
+      const [x, , z] = kits[room.kit].displaySlots[p.model.slot].position;
+      return [{ x0: x - DISPLAY_BLOCK, x1: x + DISPLAY_BLOCK, z0: z - DISPLAY_BLOCK, z1: z + DISPLAY_BLOCK }];
+    }),
+  ],
   kit: room.kit,
   theme: { ...kits[room.kit].theme, ...room.theme },
   sign: { sub: "", wordmark: room.sign.text, ...room.sign },

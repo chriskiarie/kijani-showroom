@@ -40,6 +40,8 @@ export type Product = {
     | { kind: "pouf"; height: number; y: number }
     /** Data-driven product: a framed photo on one of the kit's wall slots. */
     | { kind: "frame"; slot: number }
+    /** Data-driven product: a library shape in the product's colour on a floor plinth. */
+    | { kind: "shape"; slot: number; shape: string; colour: string }
     | { kind: "procedural"; shape: ProceduralShape; height: number; y: number };
   /** Optional CMS shape for a later Sanity migration. */
   sanity?: {
