@@ -196,7 +196,7 @@
 
 /* demo wrapper (product site only) */
 /* The demo bar and the shop header are both fixed, so the shop layout reserves both. */
-.demo-frame { --demo-bar-h: 48px; --header-h: 122px; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
+.demo-frame { --demo-bar-h: 56px; --header-h: 130px; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
 .demo-frame .site-header { top: var(--demo-bar-h); height: 74px; }
 .demo-bar { position: fixed; inset: 0 0 auto 0; height: var(--demo-bar-h); z-index: 100; display: flex; align-items: center; gap: 1rem; padding: 0 1rem; overflow: hidden; white-space: nowrap; background: #0f0f0e; color: #f3efe6; font-size: 0.8rem; }
 .demo-bar > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #bdb8ac; }
@@ -229,4 +229,19 @@
   .demo-bar > span, .demo-bar div a:not(.demo-bar__cta) { display: none; }
   .demo-bar { justify-content: space-between; }
   .rx-actions .rx-btn { flex: 1 1 100%; }
+}
+
+/* Logo sizes: large on purpose, it is the only brand mark on the site. */
+.rx-header .rx-mark { width: clamp(60px, 6vw, 88px); height: auto; }
+.rx-header .rx-brand { font-size: clamp(1.4rem, 2.2vw, 1.9rem); gap: 0.8rem; }
+.rx-footer .rx-mark { width: 88px; height: auto; }
+.rx-contact .rx-mark { width: 120px; height: auto; }
+.demo-bar .rx-mark { width: 40px; height: auto; }
+.demo-bar__brand { font-size: 1rem; gap: 0.6rem; }
+.rx-brand, .rx-btn--small { white-space: nowrap; }
+@media (max-width: 700px) {
+  .rx-header { gap: 0.6rem; }
+  .rx-header .rx-mark { width: 56px; }
+  .rx-header .rx-brand { font-size: 1.25rem; gap: 0.5rem; }
+  .rx-btn--small { padding: 0.5rem 0.85rem; font-size: 0.8rem; }
 }
