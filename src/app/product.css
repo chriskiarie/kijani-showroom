@@ -307,7 +307,7 @@
 
 /* demo wrapper (product site only) */
 /* The demo bar and the shop header are both fixed, so the shop layout reserves both. */
-.demo-frame { --demo-bar-h: 56px; --header-h: 130px; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
+.demo-frame { --demo-bar-h: 56px; --header-h: 56px; --font-display: var(--font-art), "Arial Black", sans-serif; background: var(--color-bg); color: var(--color-ink); min-height: 100vh; }
 .demo-frame .site-header { top: var(--demo-bar-h); height: 74px; }
 .demo-bar { position: fixed; inset: 0 0 auto 0; height: var(--demo-bar-h); z-index: 100; display: flex; align-items: center; gap: 1rem; padding: 0 1rem; overflow: hidden; white-space: nowrap; background: #0a0a0a; color: #fff; font-size: 0.8rem; }
 .demo-bar > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #bdbdbd; }
@@ -380,3 +380,30 @@
   .rx *, .rx *::before, .rx *::after { animation: none !important; transition-duration: 0.01ms !important; }
   .rx-marquee div { animation: none; }
 }
+
+/* Demo rooms wear the same clothes as the product site: Syne, hairlines, yellow tags. */
+.demo-frame h1, .demo-frame h2, .demo-frame h3 { font-weight: 700; letter-spacing: -0.03em; }
+.demo-frame em { font-family: var(--font-art-serif), Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: -0.01em; }
+.demo-frame .eyebrow { display: inline-block; padding: 0.3rem 0.6rem; background: #ffd60a; color: #0a0a0a; font-family: var(--font-art), sans-serif; font-weight: 700; letter-spacing: 0.14em; }
+.demo-frame .collection { background: #ffffff; border-top: 1.5px solid #0a0a0a; }
+.demo-frame .section__head h2 { font-size: clamp(2.2rem, 4.8vw, 4.2rem); line-height: 1; }
+.demo-frame .product-card__media { border-radius: 0; border: 1.5px solid #0a0a0a; background: #f2f2ef; }
+.demo-frame .product-card__media img { filter: grayscale(1); transition: filter 0.5s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.demo-frame .product-card:hover .product-card__media img { filter: none; transform: scale(1.06); }
+.demo-frame .product-card__badge { border-radius: 0; background: #ffd60a; color: #0a0a0a; font-weight: 700; backdrop-filter: none; }
+.demo-frame .product-card h3 { font-weight: 700; font-size: 1.1rem; }
+.demo-frame .product-card__price { color: #0a0a0a; font-weight: 700; }
+.demo-frame .product-card__link { color: #0a0a0a; border-bottom: 2px solid #ffd60a; font-family: var(--font-art), sans-serif; font-weight: 700; transition: background 0.25s; }
+.demo-frame .product-card__link:hover { background: #ffd60a; border-color: #ffd60a; }
+.demo-cta { background: #0a0a0a; color: #fff; text-align: left; }
+.demo-cta h2 { font-size: clamp(2.4rem, 6vw, 5rem); }
+.demo-cta p { margin: 1rem 0 1.8rem; color: #bdbdbd; max-width: 34rem; }
+.demo-cta__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.demo-cta__btn { position: relative; isolation: isolate; overflow: hidden; padding: 0.95rem 1.5rem; border-radius: 999px; background: #ffd60a; color: #0a0a0a; border: 1.5px solid #ffd60a; font-family: var(--font-art), sans-serif; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, color 0.3s; }
+.demo-cta__btn:hover { transform: translateY(-2px); background: #fff; border-color: #fff; }
+.demo-cta__btn--ghost { background: transparent; color: #fff; border-color: #fff; }
+.demo-cta__btn--ghost:hover { background: #ffd60a; color: #0a0a0a; border-color: #ffd60a; }
+.demo-foot { background: #0a0a0a; color: #9a9a9a; padding: 1.4rem max(1.2rem, 4vw); display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; font-size: 0.8rem; border-top: 1px solid #2a2a2a; }
+.demo-foot a { color: #fff; text-decoration: none; font-weight: 700; border-bottom: 2px solid #ffd60a; }
+.demo-foot a:hover { background: #ffd60a; color: #0a0a0a; }
+.demo-frame .product-card__ph { background: #f2f2ef; }

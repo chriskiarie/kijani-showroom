@@ -15,14 +15,21 @@ export function ProductCard({ product, index }: { product: Product; index: numbe
         onClick={() => openProduct(product.slug)}
         aria-label={`View ${product.name}, ${formatPrice(product.price)}`}
       >
-        <img
-          src={image.src}
-          alt={image.alt}
-          width={image.width}
-          height={image.height}
-          loading={index > 1 ? "lazy" : "eager"}
-          decoding="async"
-        />
+        {image ? (
+          <img
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading={index > 1 ? "lazy" : "eager"}
+            decoding="async"
+          />
+        ) : (
+          // No photo yet: the room's 3D model carries this product, so show its initial set large.
+          <span className="product-card__ph" aria-hidden="true">
+            {product.name.trim().charAt(0)}
+          </span>
+        )}
         <span className="product-card__badge">{product.category}</span>
       </button>
       <div className="product-card__body">
