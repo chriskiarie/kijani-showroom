@@ -86,6 +86,10 @@ compression and WebP textures capped at 1024 px.
 | Coat hook rail with 5 hooks | `hook-rail.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/coat-hook-rail-with-5-hooks-9ac91802> |
 | Checkout counter with POS | `counter-pos.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/checkout-counter-with-pos-original-retail-fixture-3fcfb566> |
 | Shop service counter with till | `counter-till.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/shop-service-counter-with-till-2600-mm-18482f61> |
+| Neutral full-body mannequin | `mannequin-full-body.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/human-base-mesh-with-editable-53-bone-rig-8e7c8ab1> |
+| Open round-bar clothing rail | `rail-open-round.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/open-clothes-rail-original-interior-furnishing-911481fb> |
+| Checkout counter with POS suite | `counter-pos-suite.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/checkout-counter-with-pos-original-retail-fixture-3fcfb566> |
+| Clear acrylic three-tier counter riser | `display-riser.glb` | Innerscene | CC0 1.0 | <https://www.innerscene.com/tools/library/3d-parts/clear-acrylic-counter-riser-original-retail-fixture> |
 
 ### Accessories
 
