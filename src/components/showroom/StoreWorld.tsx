@@ -306,190 +306,93 @@ function floatGeometry(source: THREE.BufferGeometry, matrix: THREE.Matrix4) {
   return geo;
 }
 
-type GarmentSpec = { src: string; width: number; height: number; turn: number; planarUv: boolean };
+const HANGING_KINDS = [
+  "tee", "long-sleeve-tee", "hoodie", "denim-jacket", "crewneck-sweatshirt", "tee",
+  "puffer-jacket", "zip-hoodie", "leather-jacket", "tee", "blazer", "overcoat",
+] as const;
 
-/** One garment mesh, centred on its shoulder line and scaled to a hanging size. */
-function useGarmentGeometry({ src, width, height, turn, planarUv }: GarmentSpec) {
-  const { scene } = useGLTF(src, false, true);
-  const geometry = useMemo(() => {
+type HangSlot = { x: number; z: number; yaw: number; scale: number };
+
+/** One hanging design: every piece shares its meshes through InstancedMesh. */
+function HangingKind({ name, slots }: { name: string; slots: HangSlot[] }) {
+  const { scene } = useGLTF(`/models/store/${name}-hanging.glb`, false, true);
+  const parts = useMemo(() => {
     scene.updateMatrixWorld(true);
-    let mesh: THREE.Mesh | null = null;
+    const out: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[] = [];
     scene.traverse((child) => {
-      if (!mesh && child instanceof THREE.Mesh) mesh = child;
+      if (child instanceof THREE.Mesh) {
+        out.push({ geometry: child.geometry, material: child.material as THREE.Material, matrix: child.matrixWorld.clone() });
+      }
     });
-    const found = mesh as THREE.Mesh | null;
-    if (!found) return new THREE.BufferGeometry();
-    const geo = floatGeometry(found.geometry, found.matrixWorld);
-    if (turn) geo.rotateY(turn);
-    geo.computeBoundingBox();
-    const box = geo.boundingBox!;
-    const cx = (box.min.x + box.max.x) / 2;
-    const cz = (box.min.z + box.max.z) / 2;
-    geo.translate(-cx, -box.max.y, -cz);
-    const w = box.max.x - box.min.x;
-    const h = box.max.y - box.min.y;
-    if (planarUv) {
-      const pos = geo.getAttribute("position");
-      const uv = new Float32Array(pos.count * 2);
-      for (let i = 0; i < pos.count; i += 1) {
-        uv[i * 2] = pos.getX(i) / w + 0.5;
-        uv[i * 2 + 1] = pos.getY(i) / h + 1;
-      }
-      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-    }
-    geo.scale(width / w, height / h, width / w);
-    return geo;
-  }, [scene, width, height, turn, planarUv]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return geometry;
+    return out;
+  }, [scene]);
+  const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
+
+  useLayoutEffect(() => {
+    const dummy = new THREE.Object3D();
+    const m = new THREE.Matrix4();
+    parts.forEach((part, pi) => {
+      const mesh = refs.current[pi];
+      if (!mesh) return;
+      slots.forEach((slot, i) => {
+        dummy.position.set(slot.x, RAIL_Y, slot.z);
+        dummy.rotation.set(0, slot.yaw, 0);
+        dummy.scale.setScalar(slot.scale);
+        dummy.updateMatrix();
+        m.multiplyMatrices(dummy.matrix, part.matrix);
+        mesh.setMatrixAt(i, m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  }, [parts, slots]);
+
+  return (
+    <>
+      {parts.map((part, pi) => (
+        <instancedMesh
+          key={pi}
+          ref={(mesh) => {
+            refs.current[pi] = mesh;
+          }}
+          args={[part.geometry, part.material, slots.length]}
+          frustumCulled={false}
+        />
+      ))}
+    </>
+  );
 }
 
-function drawDenim(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = "#d4d4d4";
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.strokeStyle = "rgba(90,90,90,0.5)";
-  ctx.lineWidth = 2;
-  for (let i = -128; i < 256; i += 6) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i + 128, 128);
-    ctx.stroke();
-  }
-}
+const RAIL_Y = 1.665;
 
-/** Trousers hanging by the waistband: two draped, softly creased legs. */
-function useTrousersGeometry() {
-  const geometry = useMemo(() => {
-    const parts: THREE.BufferGeometry[] = [];
-    for (const side of [-1, 1]) {
-      const leg = new THREE.CylinderGeometry(0.075, 0.058, 0.72, 16, 14);
-      const pos = leg.getAttribute("position");
-      for (let i = 0; i < pos.count; i += 1) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
-        const a = Math.atan2(z, x);
-        const fold = 1 + Math.sin(a * 3 + y * 7) * 0.07 + Math.sin(a * 5 - y * 3) * 0.035;
-        pos.setXYZ(i, x * fold * 1.15, y, z * fold * 0.8);
-      }
-      leg.computeVertexNormals();
-      leg.rotateZ(side * 0.04);
-      leg.translate(side * 0.065, -0.42, 0);
-      parts.push(leg);
-    }
-    const band = new THREE.BoxGeometry(0.27, 0.05, 0.1);
-    band.translate(0, -0.03, 0);
-    parts.push(band);
-    const merged = mergeGeometries(parts, false);
-    parts.forEach((part) => part.dispose());
-    return merged;
-  }, []);
-  useEffect(() => () => geometry?.dispose(), [geometry]);
-  return geometry;
-}
-
-type Slot = { x: number; z: number; yaw: number; scale: number; color: THREE.Color; kind: number };
-
-const KIND_COUNT = 7; // 0-3 printed tees, 4 plain tee, 5 jacket, 6 trousers
-const JEAN_COLORS = ["#2d3f5e", "#1f1f21", "#8c9aab", "#b3a384", "#3a4a66"];
-
-/**
- * Every hanging garment in the shop. All pieces of one design share a single
- * InstancedMesh, so both rails cost six draw calls in total.
- */
+/** Every hanging garment in the shop, spaced along both rails. */
 function Garments({ rails }: { rails: { x: number; z0: number; z1: number; flip: number }[] }) {
-  const tee = useGarmentGeometry({ src: "/models/store/tee-nour.glb", width: 0.5, height: 0.62, turn: 0, planarUv: true });
-  const jacket = useGarmentGeometry({ src: "/models/store/jacket.glb", width: 0.6, height: 0.5, turn: Math.PI / 2, planarUv: false });
-  const trousers = useTrousersGeometry();
-  const denim = useCanvasTexture(drawDenim, 128, 128);
-  const prints = [
-    useCanvasTexture(drawPrint0, 256, 256),
-    useCanvasTexture(drawPrint1, 256, 256),
-    useCanvasTexture(drawPrint2, 256, 256),
-    useCanvasTexture(drawPrint3, 256, 256),
-  ];
-
   const groups = useMemo(() => {
-    const out: Slot[][] = Array.from({ length: KIND_COUNT }, () => []);
+    const out: HangSlot[][] = HANGING_KINDS.map(() => []);
     for (const rail of rails) {
+      const left = rail.flip < 0;
       const count = Math.floor(Math.abs(rail.z1 - rail.z0) / 0.2);
       for (let i = 0; i < count; i += 1) {
-        const left = rail.flip < 0;
-        const base = (i * 7 + (left ? 0 : 3)) % 11 < (left ? 4 : 2) ? 5 : (i * 5 + (left ? 1 : 2)) % 5;
-        const kind = (i * 3 + (left ? 1 : 0)) % 7 === 2 ? 6 : base;
+        const kind = (i * 5 + (left ? 3 : 0) + Math.floor(i / 4)) % HANGING_KINDS.length;
         out[kind].push({
           x: rail.x,
           z: rail.z0 - 0.12 - i * 0.2,
-          yaw: (i % 2 ? 0.95 : -0.85) + Math.sin(i * 1.7) * 0.12,
-          scale: 0.94 + (i % 4) * 0.035,
-          color: new THREE.Color(
-            kind === 6 ? JEAN_COLORS[i % JEAN_COLORS.length] : GARMENT_COLORS[(i * 5 + (left ? 2 : 0)) % GARMENT_COLORS.length],
-          ),
-          kind,
+          yaw: (left ? 1 : -1) * (1.15 + Math.sin(i * 1.7) * 0.1),
+          scale: 0.8,
         });
       }
     }
     return out;
   }, [rails]);
 
-  const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
-  const hookRef = useRef<THREE.InstancedMesh>(null);
-  const hookCount = groups.reduce((n, g) => n + g.length, 0);
-
-  useLayoutEffect(() => {
-    const dummy = new THREE.Object3D();
-    let h = 0;
-    groups.forEach((slots, kind) => {
-      const mesh = refs.current[kind];
-      if (!mesh) return;
-      slots.forEach((slot, i) => {
-        dummy.position.set(slot.x, 1.56, slot.z);
-        dummy.rotation.set(0, slot.yaw, 0);
-        dummy.scale.setScalar(slot.scale);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-        // pale tints keep the jacket's own artwork readable
-        mesh.setColorAt(i, slot.color);
-        if (hookRef.current) {
-          dummy.position.set(slot.x, 1.6, slot.z);
-          dummy.rotation.set(0, 0, 0);
-          dummy.scale.setScalar(1);
-          dummy.updateMatrix();
-          hookRef.current.setMatrixAt(h, dummy.matrix);
-          h += 1;
-        }
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    });
-    if (hookRef.current) hookRef.current.instanceMatrix.needsUpdate = true;
-  }, [groups]);
-
   return (
     <group>
-      {groups.map((slots, kind) =>
-        slots.length ? (
-          <instancedMesh
-            key={kind}
-            ref={(mesh) => {
-              refs.current[kind] = mesh;
-            }}
-            args={[kind === 5 ? jacket : kind === 6 ? trousers : tee, undefined, slots.length]}
-            frustumCulled={false}
-          >
-            <meshStandardMaterial
-              color="#ffffff"
-              map={kind < 4 ? prints[kind] : kind === 6 ? denim : null}
-              roughness={kind === 5 ? 0.6 : kind === 6 ? 0.85 : 0.95}
-              side={THREE.DoubleSide}
-            />
-          </instancedMesh>
-        ) : null,
-      )}
-      <instancedMesh args={[undefined, undefined, hookCount]} ref={hookRef} frustumCulled={false}>
-        <cylinderGeometry args={[0.006, 0.006, 0.08, 6]} />
-        <meshStandardMaterial color="#9a9288" metalness={0.9} roughness={0.35} />
-      </instancedMesh>
+      {HANGING_KINDS.map((name, kind) => {
+        if (!groups[kind].length) return null;
+        // duplicate names (tee x3) share one load; later entries just add slots
+        if (HANGING_KINDS.indexOf(name) !== kind) return null;
+        const slots = HANGING_KINDS.reduce<HangSlot[]>((all, n, k) => (n === name ? all.concat(groups[k]) : all), []);
+        return <HangingKind key={name} name={name} slots={slots} />;
+      })}
     </group>
   );
 }
