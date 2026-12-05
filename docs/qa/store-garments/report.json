@@ -1,0 +1,1185 @@
+[
+  {
+    "file": "backpack-city.glb",
+    "what": "Black city backpack",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 6956,
+    "verts": 4286,
+    "sizeBytes": 647372,
+    "sizeKB": 632.2,
+    "dims": [
+      0.304,
+      0.484,
+      0.234
+    ],
+    "min": [
+      -0.152,
+      0,
+      -0.127
+    ],
+    "max": [
+      0.152,
+      0.484,
+      0.107
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_materials_specular",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/backpack-city-1b6ee5a3",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/backpack-city-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/backpack-city-three-quarter.png"
+  },
+  {
+    "file": "beanie.glb",
+    "what": "Knitted beanie with a turn-up cuff",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 512,
+    "verts": 442,
+    "sizeBytes": 8716,
+    "sizeKB": 8.5,
+    "dims": [
+      0.216,
+      0.232,
+      0.216
+    ],
+    "min": [
+      -0.108,
+      0,
+      -0.108
+    ],
+    "max": [
+      0.108,
+      0.232,
+      0.108
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 1,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/beanie-with-turn-up-e5c6c0c5",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/beanie-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/beanie-three-quarter.png"
+  },
+  {
+    "file": "blazer-hanging.glb",
+    "what": "Grey tailored blazer on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4612,
+    "verts": 3373,
+    "sizeBytes": 52980,
+    "sizeKB": 51.7,
+    "dims": [
+      0.675,
+      0.915,
+      0.269
+    ],
+    "min": [
+      -0.337,
+      -0.915,
+      -0.138
+    ],
+    "max": [
+      0.337,
+      0,
+      0.131
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/tailored-blazer-on-hanger-8c46001f",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/blazer-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/blazer-hanging-three-quarter.png"
+  },
+  {
+    "file": "cap-plain.glb",
+    "what": "Plain baseball cap",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 464,
+    "verts": 524,
+    "sizeBytes": 11264,
+    "sizeKB": 11,
+    "dims": [
+      0.19,
+      0.119,
+      0.271
+    ],
+    "min": [
+      -0.095,
+      0,
+      -0.096
+    ],
+    "max": [
+      0.095,
+      0.119,
+      0.175
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 2,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/baseball-cap-plain-72dd756d",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/cap-plain-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/cap-plain-three-quarter.png"
+  },
+  {
+    "file": "counter-pos.glb",
+    "what": "Checkout counter with point-of-sale terminal",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 6776,
+    "verts": 9736,
+    "sizeBytes": 124876,
+    "sizeKB": 121.9,
+    "dims": [
+      2.44,
+      1.335,
+      0.939
+    ],
+    "min": [
+      -1.22,
+      0,
+      -0.494
+    ],
+    "max": [
+      1.22,
+      1.335,
+      0.445
+    ],
+    "originAtHook": null,
+    "textures": [
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "512x384:image/webp",
+      "64x64:image/webp"
+    ],
+    "materials": 10,
+    "extensions": [
+      "EXT_mesh_gpu_instancing",
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/checkout-counter-with-pos-original-retail-fixture-3fcfb566",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/counter-pos-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/counter-pos-three-quarter.png"
+  },
+  {
+    "file": "counter-till.glb",
+    "what": "Service counter, 2600 mm, with till",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 1848,
+    "verts": 1652,
+    "sizeBytes": 83364,
+    "sizeKB": 81.4,
+    "dims": [
+      2.62,
+      1.515,
+      0.706
+    ],
+    "min": [
+      -0.01,
+      0,
+      -0.676
+    ],
+    "max": [
+      2.61,
+      1.515,
+      0.03
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 9,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_materials_specular",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/shop-service-counter-with-till-2600-mm-18482f61",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/counter-till-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/counter-till-three-quarter.png"
+  },
+  {
+    "file": "crewneck-sweatshirt-hanging.glb",
+    "what": "Green crew-neck sweatshirt on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4864,
+    "verts": 3579,
+    "sizeBytes": 55360,
+    "sizeKB": 54.1,
+    "dims": [
+      0.71,
+      0.938,
+      0.261
+    ],
+    "min": [
+      -0.355,
+      -0.938,
+      -0.13
+    ],
+    "max": [
+      0.355,
+      0,
+      0.131
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/crew-neck-sweatshirt-on-a-hanger-4a2dbe89",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/crewneck-sweatshirt-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/crewneck-sweatshirt-hanging-three-quarter.png"
+  },
+  {
+    "file": "denim-jacket-hanging.glb",
+    "what": "Blue denim jacket on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 5648,
+    "verts": 4498,
+    "sizeBytes": 69480,
+    "sizeKB": 67.9,
+    "dims": [
+      0.681,
+      0.868,
+      0.264
+    ],
+    "min": [
+      -0.341,
+      -0.868,
+      -0.133
+    ],
+    "max": [
+      0.341,
+      0,
+      0.131
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/denim-jacket-on-hanger-639eb1bc",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/denim-jacket-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/denim-jacket-hanging-three-quarter.png"
+  },
+  {
+    "file": "hoodie-hanging.glb",
+    "what": "Black pullover hoodie with drawcords on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 5404,
+    "verts": 4002,
+    "sizeBytes": 63108,
+    "sizeKB": 61.6,
+    "dims": [
+      0.718,
+      0.949,
+      0.393
+    ],
+    "min": [
+      -0.359,
+      -0.949,
+      -0.248
+    ],
+    "max": [
+      0.359,
+      0,
+      0.145
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 5,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/pullover-hoodie-on-a-hanger-bc3ce18f",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/hoodie-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/hoodie-hanging-three-quarter.png"
+  },
+  {
+    "file": "hook-rail.glb",
+    "what": "Wooden coat hook rail with five hooks",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 2904,
+    "verts": 3132,
+    "sizeBytes": 43596,
+    "sizeKB": 42.6,
+    "dims": [
+      0.6,
+      0.101,
+      0.086
+    ],
+    "min": [
+      -0.3,
+      0,
+      -0.02
+    ],
+    "max": [
+      0.3,
+      0.101,
+      0.066
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 3,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/coat-hook-rail-with-5-hooks-9ac91802",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/hook-rail-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/hook-rail-three-quarter.png"
+  },
+  {
+    "file": "jeans-folded.glb",
+    "what": "Indigo jeans folded in thirds",
+    "kind": "folded",
+    "hanging": false,
+    "tris": 4276,
+    "verts": 3464,
+    "sizeBytes": 50616,
+    "sizeKB": 49.4,
+    "dims": [
+      0.38,
+      0.076,
+      0.3
+    ],
+    "min": [
+      -0.19,
+      0,
+      -0.15
+    ],
+    "max": [
+      0.19,
+      0.076,
+      0.15
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 3,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/jeans-folded-v2-d1201bd7",
+    "contactSheet": "docs/qa/store-garments/folded.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/jeans-folded-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/jeans-folded-three-quarter.png"
+  },
+  {
+    "file": "leather-jacket-hanging.glb",
+    "what": "Black leather biker-style jacket on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 5260,
+    "verts": 3984,
+    "sizeBytes": 60148,
+    "sizeKB": 58.7,
+    "dims": [
+      0.675,
+      0.878,
+      0.267
+    ],
+    "min": [
+      -0.337,
+      -0.878,
+      -0.138
+    ],
+    "max": [
+      0.337,
+      0,
+      0.129
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/leather-biker-style-jacket-on-hanger-1a12a9e5",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/leather-jacket-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/leather-jacket-hanging-three-quarter.png"
+  },
+  {
+    "file": "long-sleeve-tee-hanging.glb",
+    "what": "Long-sleeve t-shirt on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4544,
+    "verts": 3260,
+    "sizeBytes": 51084,
+    "sizeKB": 49.9,
+    "dims": [
+      0.658,
+      0.93,
+      0.233
+    ],
+    "min": [
+      -0.329,
+      -0.93,
+      -0.116
+    ],
+    "max": [
+      0.329,
+      0,
+      0.117
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/long-sleeve-t-shirt-on-a-hanger-3213244b",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/long-sleeve-tee-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/long-sleeve-tee-hanging-three-quarter.png"
+  },
+  {
+    "file": "mannequin-torso.glb",
+    "what": "Dress-form torso mannequin on a stand",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 9932,
+    "verts": 7667,
+    "sizeBytes": 141080,
+    "sizeKB": 137.8,
+    "dims": [
+      0.44,
+      0.813,
+      0.281
+    ],
+    "min": [
+      -0.22,
+      0,
+      -0.14
+    ],
+    "max": [
+      0.22,
+      0.813,
+      0.141
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/torso-mannequin-8f0c0517",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/mannequin-torso-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/mannequin-torso-three-quarter.png"
+  },
+  {
+    "file": "overcoat-hanging.glb",
+    "what": "Single-breasted navy wool overcoat on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4664,
+    "verts": 3414,
+    "sizeBytes": 53060,
+    "sizeKB": 51.8,
+    "dims": [
+      0.67,
+      1.155,
+      0.278
+    ],
+    "min": [
+      -0.335,
+      -1.155,
+      -0.139
+    ],
+    "max": [
+      0.335,
+      0,
+      0.139
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/overcoat-single-breasted-navy-blue-wool-on-hanger-189efbca",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/overcoat-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/overcoat-hanging-three-quarter.png"
+  },
+  {
+    "file": "puffer-jacket-hanging.glb",
+    "what": "Red quilted puffer jacket on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4460,
+    "verts": 3157,
+    "sizeBytes": 50108,
+    "sizeKB": 48.9,
+    "dims": [
+      0.728,
+      0.893,
+      0.31
+    ],
+    "min": [
+      -0.364,
+      -0.893,
+      -0.154
+    ],
+    "max": [
+      0.364,
+      0,
+      0.155
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 4,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/quilted-puffer-jacket-on-hanger-1d9fb13e",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/puffer-jacket-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/puffer-jacket-hanging-three-quarter.png"
+  },
+  {
+    "file": "rail-round.glb",
+    "what": "Freestanding round clothing rail",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 4372,
+    "verts": 3634,
+    "sizeBytes": 68360,
+    "sizeKB": 66.8,
+    "dims": [
+      1.677,
+      1.55,
+      1.619
+    ],
+    "min": [
+      -0.754,
+      0,
+      -0.956
+    ],
+    "max": [
+      0.923,
+      1.55,
+      0.663
+    ],
+    "originAtHook": null,
+    "textures": [
+      "512x384:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "512x384:image/webp",
+      "64x64:image/webp"
+    ],
+    "materials": 5,
+    "extensions": [
+      "EXT_mesh_gpu_instancing",
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/round-clothing-rack-original-retail-fixture-628042a4",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/rail-round-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/rail-round-three-quarter.png"
+  },
+  {
+    "file": "rail-straight.glb",
+    "what": "Freestanding straight clothing rail",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 4180,
+    "verts": 3152,
+    "sizeBytes": 67100,
+    "sizeKB": 65.5,
+    "dims": [
+      1.35,
+      1.641,
+      0.605
+    ],
+    "min": [
+      -0.675,
+      0,
+      -0.302
+    ],
+    "max": [
+      0.675,
+      1.641,
+      0.302
+    ],
+    "originAtHook": null,
+    "textures": [
+      "64x64:image/webp",
+      "512x384:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "512x384:image/webp"
+    ],
+    "materials": 5,
+    "extensions": [
+      "EXT_mesh_gpu_instancing",
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/straight-clothing-rack-original-retail-fixture-0a4e8040",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/rail-straight-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/rail-straight-three-quarter.png"
+  },
+  {
+    "file": "shelving-wall.glb",
+    "what": "Wall-mounted retail shelving bay with stock boxes",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 9776,
+    "verts": 18804,
+    "sizeBytes": 206928,
+    "sizeKB": 202.1,
+    "dims": [
+      1.004,
+      2.147,
+      0.411
+    ],
+    "min": [
+      -0.502,
+      0,
+      -0.211
+    ],
+    "max": [
+      0.502,
+      2.147,
+      0.2
+    ],
+    "originAtHook": null,
+    "textures": [
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "512x384:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp",
+      "64x64:image/webp"
+    ],
+    "materials": 9,
+    "extensions": [
+      "EXT_mesh_gpu_instancing",
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/wall-shelving-bay-original-retail-fixture-30d3074b",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/shelving-wall-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/shelving-wall-three-quarter.png"
+  },
+  {
+    "file": "shoe-display.glb",
+    "what": "Low shoe display fixture with two display shoes",
+    "kind": "fixture",
+    "hanging": false,
+    "tris": 7684,
+    "verts": 8610,
+    "sizeBytes": 156504,
+    "sizeKB": 152.8,
+    "dims": [
+      0.6,
+      0.277,
+      0.378
+    ],
+    "min": [
+      -0.3,
+      0,
+      -0.187
+    ],
+    "max": [
+      0.3,
+      0.277,
+      0.192
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/shoe-display-741bb4e9",
+    "contactSheet": "docs/qa/store-garments/fixtures.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/shoe-display-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/shoe-display-three-quarter.png"
+  },
+  {
+    "file": "sneaker-high-top.glb",
+    "what": "Pair of red high-top sneakers",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 14736,
+    "verts": 13150,
+    "sizeBytes": 1197392,
+    "sizeKB": 1169.3,
+    "dims": [
+      0.316,
+      0.173,
+      0.25
+    ],
+    "min": [
+      -0.004,
+      0,
+      -0.125
+    ],
+    "max": [
+      0.312,
+      0.173,
+      0.125
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_materials_specular",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/high-top-sneaker-4b72f763",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/sneaker-high-top-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/sneaker-high-top-three-quarter.png"
+  },
+  {
+    "file": "sneaker-running.glb",
+    "what": "Pair of blue running sneakers",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 14684,
+    "verts": 13560,
+    "sizeBytes": 1312564,
+    "sizeKB": 1281.8,
+    "dims": [
+      0.312,
+      0.105,
+      0.258
+    ],
+    "min": [
+      -0.003,
+      0,
+      -0.129
+    ],
+    "max": [
+      0.308,
+      0.105,
+      0.129
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 8,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_materials_specular",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/running-sneaker-c7a5a7eb",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/sneaker-running-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/sneaker-running-three-quarter.png"
+  },
+  {
+    "file": "tee-folded.glb",
+    "what": "Single folded t-shirt",
+    "kind": "folded",
+    "hanging": false,
+    "tris": 2916,
+    "verts": 2124,
+    "sizeBytes": 31144,
+    "sizeKB": 30.4,
+    "dims": [
+      0.304,
+      0.04,
+      0.236
+    ],
+    "min": [
+      -0.152,
+      0,
+      -0.118
+    ],
+    "max": [
+      0.152,
+      0.04,
+      0.118
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 1,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/t-shirt-folded-v2-407d357a",
+    "contactSheet": "docs/qa/store-garments/folded.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/tee-folded-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/tee-folded-three-quarter.png"
+  },
+  {
+    "file": "tee-hanging.glb",
+    "what": "Mustard crew-neck t-shirt on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 4408,
+    "verts": 3122,
+    "sizeBytes": 47804,
+    "sizeKB": 46.7,
+    "dims": [
+      0.71,
+      0.875,
+      0.239
+    ],
+    "min": [
+      -0.355,
+      -0.875,
+      -0.119
+    ],
+    "max": [
+      0.355,
+      0,
+      0.12
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 3,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/t-shirt-on-a-hanger-41c73246",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/tee-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/tee-hanging-three-quarter.png"
+  },
+  {
+    "file": "tees-folded-stack.glb",
+    "what": "Stack of five folded t-shirts",
+    "kind": "folded",
+    "hanging": false,
+    "tris": 4370,
+    "verts": 4610,
+    "sizeBytes": 71360,
+    "sizeKB": 69.7,
+    "dims": [
+      0.31,
+      0.202,
+      0.24
+    ],
+    "min": [
+      -0.155,
+      0,
+      -0.12
+    ],
+    "max": [
+      0.156,
+      0.202,
+      0.12
+    ],
+    "originAtHook": null,
+    "textures": [],
+    "materials": 5,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/stack-of-five-folded-t-shirts-v2-e4ab8a59",
+    "contactSheet": "docs/qa/store-garments/folded.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/tees-folded-stack-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/tees-folded-stack-three-quarter.png"
+  },
+  {
+    "file": "tote-bag.glb",
+    "what": "Canvas tote bag with leather handles",
+    "kind": "accessory",
+    "hanging": false,
+    "tris": 9568,
+    "verts": 5821,
+    "sizeBytes": 784904,
+    "sizeKB": 766.5,
+    "dims": [
+      0.411,
+      0.571,
+      0.163
+    ],
+    "min": [
+      -0.206,
+      0,
+      -0.081
+    ],
+    "max": [
+      0.206,
+      0.571,
+      0.081
+    ],
+    "originAtHook": null,
+    "textures": [
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp",
+      "1024x1024:image/webp"
+    ],
+    "materials": 5,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp",
+      "KHR_materials_specular",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/tote-bag-19ea2698",
+    "contactSheet": "docs/qa/store-garments/accessories.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/tote-bag-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/tote-bag-three-quarter.png"
+  },
+  {
+    "file": "tracksuit-hanging.glb",
+    "what": "Navy tracksuit, jacket and pants, on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 6128,
+    "verts": 4989,
+    "sizeBytes": 75328,
+    "sizeKB": 73.6,
+    "dims": [
+      0.706,
+      1.917,
+      0.404
+    ],
+    "min": [
+      -0.353,
+      -1.917,
+      -0.283
+    ],
+    "max": [
+      0.353,
+      0,
+      0.121
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/tracksuit-on-a-hanger-jacket-and-pants-3d8cb5e5",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/tracksuit-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/tracksuit-hanging-three-quarter.png"
+  },
+  {
+    "file": "zip-hoodie-hanging.glb",
+    "what": "Navy zip-up hoodie with drawcords on a hanger",
+    "kind": "garment",
+    "hanging": true,
+    "tris": 5564,
+    "verts": 4170,
+    "sizeBytes": 67040,
+    "sizeKB": 65.5,
+    "dims": [
+      0.718,
+      0.949,
+      0.393
+    ],
+    "min": [
+      -0.359,
+      -0.949,
+      -0.248
+    ],
+    "max": [
+      0.359,
+      0,
+      0.145
+    ],
+    "originAtHook": true,
+    "textures": [],
+    "materials": 6,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "licence": "CC0 1.0",
+    "creator": "Innerscene",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/zip-hoodie-on-a-hanger-21b5e250",
+    "contactSheet": "docs/qa/store-garments/garments.png",
+    "localRenderFront": "assets-src/store-clothes/shots-final/zip-hoodie-hanging-front.png",
+    "localRenderThreeQuarter": "assets-src/store-clothes/shots-final/zip-hoodie-hanging-three-quarter.png"
+  }
+]

@@ -412,6 +412,12 @@ export const shop = {
       licence: "CC0 1.0 and CC BY 3.0",
       url: "https://poly.pizza",
     },
+    {
+      item: "3D garments and fixtures (Mtaani Supply Co. expansion)",
+      creator: "Innerscene",
+      licence: "CC0 1.0",
+      url: "https://www.innerscene.com/tools/library/3d-parts",
+    },
     { item: "HDRI lighting", creator: "Greg Zaal / Poly Haven", licence: "CC0", url: "https://polyhaven.com/a/spruit_sunrise" },
     {
       item: "Floor textures",

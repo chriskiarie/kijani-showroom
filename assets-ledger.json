@@ -170,7 +170,7 @@
     {
       "path": "public/fonts/playfair-display-latin-400-italic.woff2",
       "what": "Playfair Display Italic",
-      "creator": "Claus Eggers S\u00f8rensen",
+      "creator": "Claus Eggers Sørensen",
       "licence": "SIL OFL 1.1",
       "source": "https://fontsource.org/fonts/playfair-display"
     },
@@ -272,6 +272,230 @@
       "creator": "RX Engine project",
       "licence": "Original",
       "source": "Generated from code in this project"
+    },
+    {
+      "path": "public/models/store/tee-hanging.glb",
+      "what": "Mustard crew-neck t-shirt on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/t-shirt-on-a-hanger-41c73246",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/long-sleeve-tee-hanging.glb",
+      "what": "Long-sleeve t-shirt on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/long-sleeve-t-shirt-on-a-hanger-3213244b",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/hoodie-hanging.glb",
+      "what": "Black pullover hoodie with drawcords on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/pullover-hoodie-on-a-hanger-bc3ce18f",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/zip-hoodie-hanging.glb",
+      "what": "Navy zip-up hoodie with drawcords on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/zip-hoodie-on-a-hanger-21b5e250",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/crewneck-sweatshirt-hanging.glb",
+      "what": "Green crew-neck sweatshirt on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/crew-neck-sweatshirt-on-a-hanger-4a2dbe89",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/denim-jacket-hanging.glb",
+      "what": "Blue denim jacket on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/denim-jacket-on-hanger-639eb1bc",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/puffer-jacket-hanging.glb",
+      "what": "Red quilted puffer jacket on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/quilted-puffer-jacket-on-hanger-1d9fb13e",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/leather-jacket-hanging.glb",
+      "what": "Black leather biker-style jacket on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/leather-biker-style-jacket-on-hanger-1a12a9e5",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/tracksuit-hanging.glb",
+      "what": "Navy tracksuit, jacket and pants, on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/tracksuit-on-a-hanger-jacket-and-pants-3d8cb5e5",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/blazer-hanging.glb",
+      "what": "Grey tailored blazer on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/tailored-blazer-on-hanger-8c46001f",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/overcoat-hanging.glb",
+      "what": "Single-breasted navy wool overcoat on a hanger",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/overcoat-single-breasted-navy-blue-wool-on-hanger-189efbca",
+      "modification": "Origin moved to the top of the hanger hook (+Y up). Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/tees-folded-stack.glb",
+      "what": "Stack of five folded t-shirts",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/stack-of-five-folded-t-shirts-v2-e4ab8a59",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px). Mesh simplified to meet the triangle budget."
+    },
+    {
+      "path": "public/models/store/tee-folded.glb",
+      "what": "Single folded t-shirt",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/t-shirt-folded-v2-407d357a",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/jeans-folded.glb",
+      "what": "Indigo jeans folded in thirds",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/jeans-folded-v2-d1201bd7",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/rail-straight.glb",
+      "what": "Freestanding straight clothing rail",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/straight-clothing-rack-original-retail-fixture-0a4e8040",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/rail-round.glb",
+      "what": "Freestanding round clothing rail",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/round-clothing-rack-original-retail-fixture-628042a4",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/shelving-wall.glb",
+      "what": "Wall-mounted retail shelving bay with stock boxes",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/wall-shelving-bay-original-retail-fixture-30d3074b",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px). Mesh simplified to meet the triangle budget."
+    },
+    {
+      "path": "public/models/store/shoe-display.glb",
+      "what": "Low shoe display fixture with two display shoes",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/shoe-display-741bb4e9",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/hook-rail.glb",
+      "what": "Wooden coat hook rail with five hooks",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/coat-hook-rail-with-5-hooks-9ac91802",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/counter-pos.glb",
+      "what": "Checkout counter with point-of-sale terminal",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/checkout-counter-with-pos-original-retail-fixture-3fcfb566",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/counter-till.glb",
+      "what": "Service counter, 2600 mm, with till",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/shop-service-counter-with-till-2600-mm-18482f61",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/mannequin-torso.glb",
+      "what": "Dress-form torso mannequin on a stand",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/torso-mannequin-8f0c0517",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/tote-bag.glb",
+      "what": "Canvas tote bag with leather handles",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/tote-bag-19ea2698",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/cap-plain.glb",
+      "what": "Plain baseball cap",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/baseball-cap-plain-72dd756d",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/beanie.glb",
+      "what": "Knitted beanie with a turn-up cuff",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/beanie-with-turn-up-e5c6c0c5",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/backpack-city.glb",
+      "what": "Black city backpack",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/backpack-city-1b6ee5a3",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/sneaker-running.glb",
+      "what": "Pair of blue running sneakers",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/running-sneaker-c7a5a7eb",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
+    },
+    {
+      "path": "public/models/store/sneaker-high-top.glb",
+      "what": "Pair of red high-top sneakers",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "source": "https://www.innerscene.com/tools/library/3d-parts/high-top-sneaker-4b72f763",
+      "modification": "Optimised with gltf-transform (Meshopt compression, WebP textures at 1024 px)."
     }
   ]
 }
