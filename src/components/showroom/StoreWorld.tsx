@@ -1451,22 +1451,25 @@ function Interior() {
         ]}
       />
 
-      {/* the two flag pieces, mounted flat like a shop display */}
-      <WallGarment
-        src="/models/store/jacket.glb"
-        position={[-4.6, 1.96, -3.35]}
-        rotationY={Math.PI / 2}
-        width={1.2}
-        fit="max"
-        turn={-Math.PI / 2}
-      />
-      <WallGarment
-        src="/models/store/tee-nour.glb"
-        position={[4.6, 2.0, -3.35]}
-        rotationY={-Math.PI / 2}
-        width={1.12}
-        tint="#e8dfcf"
-      />
+      {/* the two wall pieces: a hoodie on the left wall, jeans on the right, hung off the wall */}
+      <Suspense fallback={null}>
+        <GltfProp src="/models/store/hoodie.glb" height={0.78} position={[-4.42, 1.95, -3.35]} rotationY={Math.PI / 2} tint="#8a9378" />
+        <GltfProp src="/models/store/jeans.glb" height={0.96} position={[4.42, 1.85, -3.35]} rotationY={-Math.PI / 2} />
+      </Suspense>
+
+      {/* near the door: a sundress on a low round stand, linen shorts on a plinth */}
+      <mesh position={[1.9, 0.17, -2.8]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.36, 0.38, 0.34, 40]} />
+        <meshStandardMaterial color="#1b1a18" roughness={0.6} />
+      </mesh>
+      <mesh position={[-1.8, 0.4, -2.2]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.3, 0.32, 0.8, 36]} />
+        <meshStandardMaterial color="#1b1a18" roughness={0.6} />
+      </mesh>
+      <Suspense fallback={null}>
+        <GltfProp src="/models/store/dress.glb" height={1.12} position={[1.9, 0.34, -2.8]} rotationY={0.2} />
+        <GltfProp src="/models/store/shorts.glb" height={0.5} position={[-1.8, 0.8, -2.2]} rotationY={-0.15} />
+      </Suspense>
       <Suspense fallback={null}>
         <GltfProp
           src="/models/store/hanger.glb"

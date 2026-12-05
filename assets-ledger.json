@@ -244,6 +244,34 @@
       "creator": "RX Engine project",
       "licence": "Original",
       "source": "Rendered from this repository"
+    },
+    {
+      "path": "public/models/store/hoodie.glb",
+      "what": "Hoodie (procedural model)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Generated from code in this project"
+    },
+    {
+      "path": "public/models/store/jeans.glb",
+      "what": "Straight jeans (procedural model)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Generated from code in this project"
+    },
+    {
+      "path": "public/models/store/shorts.glb",
+      "what": "Utility shorts (procedural model)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Generated from code in this project"
+    },
+    {
+      "path": "public/models/store/dress.glb",
+      "what": "Linen sundress (procedural model)",
+      "creator": "RX Engine project",
+      "licence": "Original",
+      "source": "Generated from code in this project"
     }
   ]
 }

@@ -194,6 +194,9 @@ const clothingStore: KitGeometry = {
     { x0: -4.15, x1: 4.15, z0: -10.3, z1: -0.3 },
   ],
   blockers: [
+    // Sundress stand and shorts plinth near the door (StoreWorld).
+    { x0: -2.35, x1: -1.25, z0: -2.75, z1: -1.65 },
+    { x0: 1.35, x1: 2.45, z0: -3.35, z1: -2.25 },
     // street furniture
     { x0: -4.9, x1: -3.5, z0: 1.4, z1: 2.8 },
     { x0: 3.5, x1: 4.9, z0: 1.4, z1: 2.8 },
